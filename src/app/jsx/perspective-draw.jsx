@@ -67,6 +67,25 @@ $._ext_PERSPECTIVE = {
         if (action === 'contentAware') {
             this.fillContentAware();
             doc.selection.deselect();
+            // Clean up any 1-2px anti-aliased semi-transparent edge fringe left at canvas borders
+            this.selectLayerTransparency();
+            if (this.hasSelection(doc)) {
+                doc.selection.invert();
+                if (this.hasSelection(doc)) {
+                    var fb = doc.selection.bounds;
+                    var fx0 = Math.max(0, Math.floor(fb[0].as('px')) - 2);
+                    var fy0 = Math.max(0, Math.floor(fb[1].as('px')) - 2);
+                    var fx1 = Math.min(Math.round(doc.width.as('px')), Math.ceil(fb[2].as('px')) + 2);
+                    var fy1 = Math.min(Math.round(doc.height.as('px')), Math.ceil(fb[3].as('px')) + 2);
+                    if ((fx1 - fx0) <= 64 && (fy1 - fy0) <= 64) {
+                        doc.selection.select([[fx0, fy0], [fx1, fy0], [fx1, fy1], [fx0, fy1]]);
+                    } else {
+                        try { doc.selection.expand(UnitValue(this.BORDER_EXPAND_PX, 'px')); } catch (eExp2) { /* ignore */ }
+                    }
+                    this.fillContentAware();
+                }
+                try { doc.selection.deselect(); } catch (eDes) { /* ignore */ }
+            }
         }
         // genFillSelect intentionally keeps the expanded transparent-border selection active
     },

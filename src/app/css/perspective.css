@@ -1,4 +1,4 @@
-/* --- Tab Phối cảnh (Adaptive Wide Angle) --- */
+/* --- Tab Phối cảnh (Launcher gọn trên panel chính 300px) --- */
 .persp { font-family: var(--font-ui); color: var(--foreground); }
 :where(.persp) button, :where(.persp) button:hover, :where(.persp) button:active {
     float: none; width: auto; height: auto; margin: 0; padding: 0; overflow: visible;
@@ -6,7 +6,6 @@
     cursor: pointer; font-family: inherit; white-space: nowrap;
 }
 
-/* Thanh trạng thái ảnh + nút công cụ nhanh */
 .persp-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; }
 .persp-doc { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font-size: var(--fs-sm); }
 .persp-doc.is-warn { color: #f7c948; }
@@ -19,150 +18,50 @@
 }
 .persp .persp-icon-btn:hover { background: var(--muted); }
 .persp .persp-icon-btn:active { transform: translateY(1px); }
-.persp .persp-icon-btn[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); box-shadow: none; }
 .persp .persp-icon-btn svg { display: block; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Khung xem trước + kính lúp chi tiết */
-.persp-stage {
-    position: relative; margin-top: 6px;
-    border: 1px solid var(--line); border-radius: var(--r-md);
-    background: #181818; overflow: hidden;
+/* Thẻ khởi chạy cửa sổ Phối cảnh lớn */
+.persp-launcher-card { margin-top: 8px; }
+.persp-launcher-head { display: flex; align-items: center; gap: 10px; }
+.persp-launcher-ic {
+    width: 34px; height: 34px; padding: 6px; flex: 0 0 34px;
+    border-radius: var(--r-md); background: rgba(68, 186, 118, .14); color: var(--commit);
+    fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
 }
-.persp-canvas { display: block; width: 100%; height: 224px; touch-action: none; cursor: crosshair; }
-.persp-canvas:focus { outline: none; }
+.persp-launcher-title { font-size: var(--fs-md); font-weight: var(--fw-strong); color: var(--foreground); }
+.persp-launcher-sub { margin-top: 2px; font-size: var(--fs-xs); color: var(--muted-foreground); }
 
-.persp-loupe-wrap {
-    position: absolute; top: 6px; right: 6px; width: 72px;
-    border: 1px solid rgba(255, 255, 255, .24); border-radius: var(--r-sm);
-    background: rgba(20, 20, 20, .92); overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, .55); pointer-events: none;
+.persp-launcher-list {
+    list-style: none; margin: 10px 0 12px; padding: 8px 10px;
+    border-radius: var(--r-sm); background: var(--field); border: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 6px;
 }
-.persp-loupe-head {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 2px 5px; font: var(--fw-strong) 9px/12px var(--font-ui);
-    color: var(--muted-foreground); background: rgba(255, 255, 255, .05);
-    border-bottom: 1px solid rgba(255, 255, 255, .08);
-}
-.persp-loupe { display: block; width: 72px; height: 72px; }
+.persp-launcher-list li { display: flex; align-items: center; gap: 7px; font-size: var(--fs-xs); color: var(--foreground); }
 
-/* Chế độ mở rộng toàn khung panel để vẽ đường thoải mái */
-.persp.is-expanded {
-    position: fixed; inset: 0; z-index: 900;
-    display: flex; flex-direction: column; padding: 8px;
-    background: var(--panel); overflow-y: auto;
-}
-.persp.is-expanded .persp-stage { flex: 1 1 auto; min-height: 280px; display: flex; }
-.persp.is-expanded .persp-canvas { height: 100%; min-height: 280px; }
-.persp.is-expanded .persp-loupe-wrap { width: 108px; }
-.persp.is-expanded .persp-loupe { width: 108px; height: 108px; }
-
-/* Menu chuột phải đổi chế độ đường ràng buộc */
-.persp-ctx-menu {
-    position: fixed; z-index: 999; min-width: 158px; padding: 4px;
-    border: 1px solid var(--border); border-radius: var(--r-md);
-    background: #242424; box-shadow: 0 10px 26px rgba(0, 0, 0, .6);
-}
-.persp .persp-ctx-item {
-    display: flex; align-items: center; gap: 8px; width: 100%;
-    padding: 6px 8px; border-radius: var(--r-xs);
-    font: var(--fw-regular) var(--fs-sm)/16px var(--font-ui); color: var(--foreground);
-    text-align: left;
-}
-.persp .persp-ctx-item:hover { background: var(--control); color: #ffffff; }
-.persp .persp-ctx-item.is-danger { color: var(--err); justify-content: space-between; }
-.persp .persp-ctx-item.is-danger:hover { background: rgba(255, 115, 120, .15); }
-.persp .persp-ctx-item kbd { font: var(--fw-strong) var(--fs-xs)/1 var(--font-ui); opacity: .7; }
-.persp-ctx-sep { height: 1px; margin: 4px 2px; background: var(--line); }
-
-/* Chấm màu chế độ đường ràng buộc (Vertical / Horizontal / Arbitrary / Unfixed) */
 .persp-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: 0 0 7px; }
 .persp-dot.is-vertical { background: #e859c9; }
 .persp-dot.is-horizontal { background: #f0c419; }
 .persp-dot.is-arbitrary { background: #4fd1c5; }
-.persp-dot.is-unfixed { background: #9aa0a6; }
 
-/* Thanh chọn chế độ đường + đếm số đường */
-.persp-linebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; margin-top: 6px; }
-.persp-line-modes { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
-.persp .persp-mode-chip {
-    display: inline-flex; align-items: center; gap: 4px;
-    height: 22px; padding: 0 7px; border-radius: var(--r-full);
-    background: var(--field); box-shadow: inset 0 0 0 1px var(--line);
-    color: var(--muted-foreground); font: var(--fw-strong) var(--fs-xs)/22px var(--font-ui);
-    transition: background 120ms, color 120ms;
-}
-.persp .persp-mode-chip:hover { color: #ffffff; background: var(--control); }
-.persp .persp-mode-chip.is-active { background: var(--ink); color: var(--on-ink); box-shadow: none; }
-.persp-line-meta { display: flex; align-items: center; gap: 6px; margin-left: auto; }
-.persp-count { color: var(--muted-foreground); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
-.persp .persp-del-line {
-    height: 20px; padding: 0 7px; border-radius: var(--r-full);
-    background: rgba(255, 115, 120, .14); color: var(--err);
-    font: var(--fw-strong) var(--fs-xs)/20px var(--font-ui);
-}
-.persp .persp-del-line:hover { background: rgba(255, 115, 120, .24); }
-.persp .persp-del-line[disabled] { opacity: .35; cursor: default; background: var(--field); color: var(--muted-foreground); }
-
-/* 3 công tắc đáy khung xem trước: Preview / Show Constraints / Show Mesh */
-.persp-toggles {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    margin-top: 6px; padding: 5px 8px;
-    border-radius: var(--r-sm); background: var(--field); border: 1px solid var(--line);
-}
-.persp-chk {
-    display: inline-flex; align-items: center; gap: 5px;
-    color: var(--foreground); font-size: var(--fs-xs); cursor: pointer; user-select: none;
-}
-.persp-chk input { margin: 0; accent-color: var(--commit); cursor: pointer; }
-
-/* Nhóm điều khiển */
-.persp-group .persp-label { margin: 6px 0 4px; color: var(--muted-foreground); font-size: var(--fs-sm); }
-.persp-group .section-title + .persp-label { margin-top: 2px; }
-.persp-segment { display: flex; padding: 3px; border-radius: var(--r-full); background: var(--field); gap: 2px; }
-.persp .persp-opt {
-    flex: 1; min-width: 0; height: 24px; padding: 0 4px; border-radius: var(--r-full);
-    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
-    color: var(--muted-foreground); font: var(--fw-strong) var(--fs-xs)/24px var(--font-ui);
-    transition: background 150ms, color 150ms;
-}
-.persp .persp-opt:hover { color: #ffffff; }
-.persp .persp-opt.is-active, .persp .persp-opt.is-active:hover { background: var(--ink); color: var(--on-ink); }
-.persp .persp-opt .seg-ic { width: 12px; height: 12px; flex: 0 0 12px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.persp-group .slider-row { margin-top: 6px; }
-
-/* Xử lý viền trong suốt */
-.persp-border-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
-.persp .persp-border-opt {
-    height: var(--h-md); padding: 0 8px; border-radius: var(--r-sm);
-    background: var(--field); box-shadow: inset 0 0 0 1px var(--line);
-    color: var(--muted-foreground); font: var(--fw-strong) var(--fs-xs)/var(--h-md) var(--font-ui);
-    text-align: center; transition: background 120ms, color 120ms;
-}
-.persp .persp-border-opt:hover { color: #ffffff; background: var(--control); }
-.persp .persp-border-opt.is-active { background: var(--ink); color: var(--on-ink); box-shadow: none; }
-
-.persp-quick-row { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); }
-.persp-quick-label { display: block; margin-bottom: 4px; color: var(--muted-foreground); font-size: var(--fs-xs); }
-.persp-quick-btns { display: flex; gap: 4px; }
-.persp .persp-quick-btn {
-    flex: 1; height: 24px; padding: 0 6px; border-radius: var(--r-full);
-    background: var(--control); box-shadow: inset 0 0 0 1px var(--control-line);
-    color: var(--foreground); font: var(--fw-strong) var(--fs-xs)/24px var(--font-ui);
-    transition: background 120ms;
-}
-.persp .persp-quick-btn:hover { background: var(--control-hover); color: #ffffff; }
-.persp .persp-quick-btn:active { transform: translateY(1px); }
-
-/* Chân: nút Áp dụng dính đáy panel */
-.persp-footer { position: sticky; bottom: 0; z-index: 2; margin-top: 8px; padding: 8px 0 6px; border-top: 1px solid var(--line); background: var(--panel); }
-.persp .persp-create {
-    display: flex; align-items: center; justify-content: center; gap: 6px;
+.persp .persp-open-window {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
     width: 100%; height: var(--h-lg); border-radius: var(--r-full);
     background: var(--primary); color: var(--primary-foreground);
     font: var(--fw-strong) var(--fs-md)/var(--h-lg) var(--font-ui);
     transition: background 120ms, transform 120ms;
 }
-.persp .persp-create:hover { background: var(--commit-hover); }
-.persp .persp-create:active { transform: translateY(1px); }
-.persp .persp-create[disabled] { background: var(--edge); color: var(--muted-foreground); cursor: default; transform: none; }
-.persp-note { margin: 6px 0 2px; color: var(--muted-foreground); font-size: var(--fs-xs); text-align: center; }
+.persp .persp-open-window:hover { background: var(--commit-hover); }
+.persp .persp-open-window:active { transform: translateY(1px); }
+.persp .persp-open-window svg { width: 15px; height: 15px; }
+
+/* Xử lý nhanh viền trong suốt */
+.persp-quick-hint { margin: 2px 0 6px; color: var(--muted-foreground); font-size: var(--fs-xs); line-height: 1.4; }
+.persp-quick-btns { display: flex; gap: 4px; }
+.persp .persp-quick-btn {
+    flex: 1; height: var(--h-md); padding: 0 6px; border-radius: var(--r-full);
+    background: var(--control); box-shadow: inset 0 0 0 1px var(--control-line);
+    color: var(--foreground); font: var(--fw-strong) var(--fs-xs)/var(--h-md) var(--font-ui);
+    transition: background 120ms;
+}
+.persp .persp-quick-btn:hover { background: var(--control-hover); color: #ffffff; }
+.persp .persp-quick-btn:active { transform: translateY(1px); }

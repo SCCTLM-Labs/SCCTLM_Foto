@@ -6,6 +6,8 @@
   var ROLLBACK_UNLOAD_DELAY_MS = 300;
   var CLOSE_EVENT = 'vn.scctlm.foto.close';
   var frame = document.getElementById('app');
+  var entry = (frame && frame.getAttribute('data-entry')) || 'index.html';
+  var isMainShell = entry === 'index.html';
 
   function localPath(href) {
     var p = decodeURIComponent(href.replace(/^file:\/\/\/?/, '').replace(/[?#].*$/, ''));
@@ -43,6 +45,21 @@
   }
 
   function boot() {
+    if (!isMainShell) {
+      // Secondary standalone windows (e.g. Perspective) load directly from app/ without touching
+      // update probation/rollback state owned by the main panel shell.
+      try {
+        if (window.__adobe_cep__ && typeof window.__adobe_cep__.addEventListener === 'function') {
+          window.__adobe_cep__.addEventListener(CLOSE_EVENT, function () {
+            frame.src = 'about:blank';
+            try { window.__adobe_cep__.closeExtension(); } catch (e) { /* ignore */ }
+          });
+        }
+      } catch (e) { /* best effort */ }
+      frame.src = 'app/' + entry;
+      return;
+    }
+
     var core, fs, path, os, extDir, dataDir;
     try {
       fs = require('fs'); path = require('path'); os = require('os');

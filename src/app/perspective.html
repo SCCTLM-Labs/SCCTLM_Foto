@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>SCCTLM Foto — Phối cảnh</title>
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/perspective-window.css">
+</head>
+<body class="pw-body">
+  <div class="pw-app">
+    <!-- Left compact vertical tool strip (~48px) -->
+    <aside class="pw-toolbar" role="toolbar" aria-label="Công cụ Phối cảnh" aria-orientation="vertical">
+      <div class="pw-tool-group" role="group" aria-label="Công cụ vẽ và điều hướng">
+        <button type="button" class="pw-tool-btn is-active" data-tool="constraint" aria-pressed="true"
+          data-help="Công cụ Ràng buộc cong (C): kéo trên ảnh để vẽ đường ôm cạnh cong · Giữ Shift để khoá Dọc/Ngang"
+          title="Công cụ Ràng buộc cong (C)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18Q12 6 20 8"/><circle cx="4" cy="18" r="2.2"/><circle cx="20" cy="8" r="2.2"/><path d="M10.5 9.8l1.5-1.5 1.5 1.5-1.5 1.5z"/></svg>
+        </button>
+        <button type="button" class="pw-tool-btn" data-tool="straight" aria-pressed="false"
+          data-help="Công cụ Ràng buộc thẳng (P): kéo đường thẳng cho cạnh kiến trúc ít cong · Giữ Shift để khoá trục"
+          title="Công cụ Ràng buộc thẳng (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18L20 6"/><circle cx="4" cy="18" r="2.2"/><circle cx="20" cy="6" r="2.2"/><circle cx="12" cy="12" r="1.6"/></svg>
+        </button>
+        <button type="button" class="pw-tool-btn" data-tool="hand" aria-pressed="false"
+          data-help="Công cụ Bàn tay (H · hoặc giữ Space): kéo để di chuyển vùng nhìn khi đang phóng to"
+          title="Kéo di chuyển ảnh (H / giữ Space)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v4M14 10V4a2 2 0 0 0-4 0v6M10 10V6a2 2 0 0 0-4 0v8l-1.6-1.6a1.8 1.8 0 0 0-2.5 2.5l4.4 4.7A5 5 0 0 0 10 21h3a5 5 0 0 0 5-5v-5z"/></svg>
+        </button>
+        <button type="button" class="pw-tool-btn" data-tool="zoom" aria-pressed="false"
+          data-help="Công cụ Phóng to (Z): nhấp để phóng to · Alt + nhấp để thu nhỏ · Cuộn chuột để zoom tại con trỏ"
+          title="Phóng to / Thu nhỏ (Z)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6M10.5 7.5v6M7.5 10.5h6"/></svg>
+        </button>
+      </div>
+
+      <div class="pw-tool-sep" role="separator"></div>
+
+      <div class="pw-line-group" role="group" aria-label="Chế độ đường mặc định">
+        <button type="button" class="pw-mode-btn is-active" data-line-mode="auto" aria-pressed="true"
+          data-help="Tự động nhận diện Dọc / Ngang / Tự do theo hướng kéo đường"
+          title="Tự động nhận diện (Auto)">A</button>
+        <button type="button" class="pw-mode-btn" data-line-mode="vertical" aria-pressed="false"
+          data-help="Ép đường thẳng đứng (Vertical · màu hồng tím)"
+          title="Đường Dọc (Vertical)"><i class="pw-dot is-vertical"></i></button>
+        <button type="button" class="pw-mode-btn" data-line-mode="horizontal" aria-pressed="false"
+          data-help="Ép đường nằm ngang (Horizontal · màu vàng)"
+          title="Đường Ngang (Horizontal)"><i class="pw-dot is-horizontal"></i></button>
+        <button type="button" class="pw-mode-btn" data-line-mode="arbitrary" aria-pressed="false"
+          data-help="Duỗi thẳng theo góc tự nhiên (Arbitrary · màu xanh ngọc)"
+          title="Đường Tự do (Arbitrary)"><i class="pw-dot is-arbitrary"></i></button>
+        <button type="button" class="pw-mode-btn" data-line-mode="unfixed" aria-pressed="false"
+          data-help="Bỏ khoá đường đang chọn (Unfixed · màu xám)"
+          title="Bỏ khoá (Unfixed)"><i class="pw-dot is-unfixed"></i></button>
+      </div>
+    </aside>
+
+    <!-- Center large interactive workspace -->
+    <main class="pw-center">
+      <div class="pw-helpbar">
+        <span class="pw-help-text">Kéo trên ảnh để vẽ đường ràng buộc · Giữ Shift khoá Dọc/Ngang · Chuột phải đổi chế độ · Giữ Space kéo ảnh</span>
+        <button type="button" class="pw-refresh-btn" title="Tải lại ảnh đang mở từ Photoshop" aria-label="Làm mới ảnh từ Photoshop">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.4h-2.4"/></svg>
+          <span>Làm mới</span>
+        </button>
+      </div>
+
+      <div class="pw-stage">
+        <canvas class="pw-canvas" tabindex="0" role="application"
+          aria-label="Khung nắn phối cảnh Adaptive Wide Angle. Kéo để vẽ đường ràng buộc, chuột phải để đổi chế độ, Delete để xoá đường đang chọn."></canvas>
+
+        <div class="pw-ctx-menu" role="menu" hidden>
+          <button type="button" class="pw-ctx-item" role="menuitem" data-line-mode="unfixed"><i class="pw-dot is-unfixed"></i><span>Bỏ khoá (Unfixed)</span></button>
+          <button type="button" class="pw-ctx-item" role="menuitem" data-line-mode="horizontal"><i class="pw-dot is-horizontal"></i><span>Ngang (Horizontal)</span></button>
+          <button type="button" class="pw-ctx-item" role="menuitem" data-line-mode="vertical"><i class="pw-dot is-vertical"></i><span>Dọc (Vertical)</span></button>
+          <button type="button" class="pw-ctx-item" role="menuitem" data-line-mode="arbitrary"><i class="pw-dot is-arbitrary"></i><span>Tự do (Arbitrary)</span></button>
+          <div class="pw-ctx-sep" role="separator"></div>
+          <button type="button" class="pw-ctx-item is-danger" role="menuitem" data-line-action="delete"><span>Xoá đường này</span><kbd>Del</kbd></button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right inspector sidebar (~280px) -->
+    <aside class="pw-sidebar" aria-label="Bảng thông số Phối cảnh">
+      <div class="pw-actions">
+        <button type="button" class="pw-btn-ok">OK</button>
+        <button type="button" class="pw-btn-cancel">Hủy</button>
+      </div>
+
+      <div class="pw-divider"></div>
+
+      <section class="pw-section">
+        <label class="pw-field-row">
+          <span class="pw-field-label">Hiệu chỉnh:</span>
+          <select class="pw-select pw-mode-select" aria-label="Chế độ hiệu chỉnh (Correction)">
+            <option value="panorama">Panorama</option>
+            <option value="perspective">Perspective</option>
+            <option value="fisheye">Fisheye</option>
+            <option value="auto">Auto</option>
+          </select>
+        </label>
+
+        <div class="pw-slider-block">
+          <div class="pw-slider-head">
+            <span class="pw-field-label">Tỉ lệ (Scale)</span>
+            <span class="pw-slider-val"><output class="pw-scale-value">100</output>%</span>
+          </div>
+          <input type="range" class="pw-slider pw-scale" min="50" max="150" value="100" aria-label="Tỉ lệ phóng ảnh">
+        </div>
+
+        <div class="pw-slider-block">
+          <div class="pw-slider-head">
+            <span class="pw-field-label">Độ cong ống kính</span>
+            <span class="pw-slider-val"><output class="pw-curvature-value">35</output></span>
+          </div>
+          <input type="range" class="pw-slider pw-curvature" min="0" max="100" value="35" aria-label="Độ cong ống kính">
+        </div>
+      </section>
+
+      <div class="pw-divider"></div>
+
+      <section class="pw-section pw-detail-section">
+        <div class="pw-section-head">
+          <span class="pw-field-label">Chi tiết (Detail)</span>
+          <span class="pw-loupe-tag">5×</span>
+        </div>
+        <div class="pw-loupe-frame">
+          <canvas class="pw-loupe" width="240" height="240" aria-label="Kính lúp chi tiết 5x"></canvas>
+        </div>
+      </section>
+
+      <div class="pw-divider"></div>
+
+      <section class="pw-section">
+        <div class="pw-section-head">
+          <span class="pw-field-label">Sau khi OK (Xử lý viền)</span>
+        </div>
+        <div class="pw-border-list" role="radiogroup" aria-label="Xử lý viền trong suốt sau khi bấm OK">
+          <label class="pw-radio-item"><input type="radio" name="pw-border" value="none" checked><span>Giữ viền trong suốt</span></label>
+          <label class="pw-radio-item"><input type="radio" name="pw-border" value="contentAware"><span>Lấp viền (Content-Aware Fill)</span></label>
+          <label class="pw-radio-item"><input type="radio" name="pw-border" value="genFillSelect"><span>Chọn viền (Generative Fill)</span></label>
+          <label class="pw-radio-item"><input type="radio" name="pw-border" value="autoCrop"><span>Auto-Crop nội tiếp</span></label>
+        </div>
+      </section>
+
+      <div class="pw-status" role="status" aria-live="polite"></div>
+    </aside>
+
+    <!-- Bottom status bar -->
+    <footer class="pw-statusbar">
+      <div class="pw-status-left">
+        <div class="pw-zoom-controls">
+          <button type="button" class="pw-zoom-btn pw-zoom-out" title="Thu nhỏ (Ctrl -)" aria-label="Thu nhỏ">−</button>
+          <button type="button" class="pw-zoom-btn pw-zoom-in" title="Phóng to (Ctrl +)" aria-label="Phóng to">+</button>
+          <span class="pw-zoom-readout">100%</span>
+          <button type="button" class="pw-chip-btn pw-zoom-fit" title="Vừa khung nhìn (Ctrl 0)">Vừa khung</button>
+          <button type="button" class="pw-chip-btn pw-zoom-100" title="Tỉ lệ thực 100% (Ctrl 1)">100%</button>
+        </div>
+        <span class="pw-meta-sep">·</span>
+        <span class="pw-doc-info">Chưa mở ảnh</span>
+        <span class="pw-meta-sep">·</span>
+        <span class="pw-count">0 đường</span>
+        <button type="button" class="pw-del-line" disabled title="Xoá đường đang chọn (Delete)">Xoá đường</button>
+      </div>
+
+      <div class="pw-status-right">
+        <label class="pw-chk"><input type="checkbox" class="pw-toggle-preview" checked><span>Xem trước (Preview)</span></label>
+        <label class="pw-chk"><input type="checkbox" class="pw-toggle-constraints" checked><span>Ràng buộc (Show Constraints)</span></label>
+        <label class="pw-chk"><input type="checkbox" class="pw-toggle-mesh"><span>Hiện lưới (Show Mesh)</span></label>
+        <button type="button" class="pw-chip-btn pw-reset-btn" title="Xoá mọi đường ràng buộc và đặt lại thông số">Đặt lại</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./js/CSInterface.js"></script>
+  <script src="./js/perspective-geometry.js"></script>
+  <script src="./js/perspective-preview.js"></script>
+  <script src="./js/perspective-window.js"></script>
+</body>
+</html>

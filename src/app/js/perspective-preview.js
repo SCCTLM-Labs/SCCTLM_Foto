@@ -1,15 +1,18 @@
 /*
  * Phối cảnh (Adaptive Wide Angle): xem trước tương tác trên Canvas/WebGL, kính lúp chi tiết (Detail Loupe),
- * vẽ/kéo/xoay đường ràng buộc, hiển thị lưới biến dạng (Show Mesh) và kết xuất ảnh độ phân giải gốc (tiling).
+ * thu phóng/kéo ảnh (Zoom/Pan), công cụ vẽ/kéo/xoay đường ràng buộc, hiển thị lưới biến dạng (Show Mesh)
+ * và kết xuất ảnh độ phân giải gốc (tiling).
  */
 (function () {
     'use strict';
 
-    var PAD = 0.06;
+    var PAD = 0.04;
     var HIT_HANDLE = 11;
     var HIT_LINE = 8;
     var ROT_RADIUS = 24;
-    var LOUPE_ZOOM = 4;
+    var LOUPE_ZOOM = 5;
+    var MIN_ZOOM = 0.25;
+    var MAX_ZOOM = 8.0;
 
     // ---------- WebGL mesh warp renderer (tái dùng cho preview và xuất độ phân giải gốc) ----------
     var VS_SRC =
@@ -171,7 +174,6 @@
         var e = (dx0 * (sx1 * sy2 - sx2 * sy1) + dx1 * (sx2 * sy0 - sx0 * sy2) + dx2 * (sx0 * sy1 - sx1 * sy0)) / den;
         var f = (dy0 * (sx1 * sy2 - sx2 * sy1) + dy1 * (sx2 * sy0 - sx0 * sy2) + dy2 * (sx0 * sy1 - sx1 * sy0)) / den;
 
-        // Nới nhẹ 0.35px quanh trọng tâm để khử khe hở siêu mảnh giữa 2 tam giác kề nhau
         var cx = (dx0 + dx1 + dx2) / 3, cy = (dy0 + dy1 + dy2) / 3;
         function pad(x, y) {
             var vx = x - cx, vy = y - cy, l = Math.sqrt(vx * vx + vy * vy) || 1;
@@ -227,7 +229,6 @@
         var ih = image.naturalHeight || image.height;
         var glr = createGlRenderer();
 
-        // Nếu ảnh gốc lớn hơn MAX_TEXTURE_SIZE của GPU, rơi về 2D triangle warp để giữ đủ độ phân giải
         if (!glr || iw > glr.maxTex || ih > glr.maxTex) {
             renderWarp2D(ctx, image, mesh, outW, outH);
             return out;
@@ -252,7 +253,7 @@
         return out;
     }
 
-    // ---------- ảnh mẫu kiến trúc cong (khi chưa mở ảnh trong Photoshop) ----------
+    // ---------- ảnh mẫu nội thất góc rộng (khi chưa mở ảnh trong Photoshop) ----------
     function makeDemoImage(w, h) {
         var c = document.createElement('canvas');
         c.width = w;
@@ -266,37 +267,35 @@
         g.fillStyle = grad;
         g.fillRect(0, 0, w, h);
 
-        // Vẽ mặt tiền kiến trúc hơi cong kiểu ống kính góc rộng để người dùng thử kẻ đường ngay
-        var cx = w * 0.5, cy = h * 0.52;
         function barrel(nx, ny) {
             var dx = nx - 0.5, dy = ny - 0.5;
             var r2 = dx * dx + dy * dy;
-            var k = -0.32;
+            var k = -0.34;
             return [(0.5 + dx * (1 + k * r2)) * w, (0.5 + dy * (1 + k * r2)) * h];
         }
-        g.strokeStyle = 'rgba(220, 232, 240, 0.24)';
-        g.lineWidth = 1.5;
+        g.strokeStyle = 'rgba(220, 232, 240, 0.28)';
+        g.lineWidth = 2;
         var i, j, p;
-        for (i = 1; i < 8; i += 1) {
-            g.beginPath();
-            for (j = 0; j <= 20; j += 1) {
-                p = barrel(i / 8, 0.12 + 0.76 * (j / 20));
-                if (j === 0) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]);
-            }
-            g.stroke();
-        }
-        for (i = 1; i < 6; i += 1) {
+        for (i = 1; i < 10; i += 1) {
             g.beginPath();
             for (j = 0; j <= 24; j += 1) {
-                p = barrel(0.08 + 0.84 * (j / 24), i / 6);
+                p = barrel(i / 10, 0.08 + 0.84 * (j / 24));
                 if (j === 0) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]);
             }
             g.stroke();
         }
-        g.fillStyle = 'rgba(255,255,255,0.42)';
-        g.font = '600 12px "Segoe UI", sans-serif';
+        for (i = 1; i < 7; i += 1) {
+            g.beginPath();
+            for (j = 0; j <= 28; j += 1) {
+                p = barrel(0.06 + 0.88 * (j / 28), i / 7);
+                if (j === 0) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]);
+            }
+            g.stroke();
+        }
+        g.fillStyle = 'rgba(255,255,255,0.48)';
+        g.font = '600 18px sans-serif';
         g.textAlign = 'center';
-        g.fillText('Kéo trên ảnh để vẽ đường thẳng đứng / ngang / tự do', cx, cy);
+        g.fillText('Kéo trên ảnh để vẽ đường ràng buộc (Dọc / Ngang / Tự do)', w * 0.5, h * 0.52);
         return c;
     }
 
@@ -306,7 +305,7 @@
         var P = window.scctlmFotoPerspective;
         var ctx = canvas.getContext('2d');
         var glr = createGlRenderer();
-        var demoImg = makeDemoImage(640, 420);
+        var demoImg = makeDemoImage(1280, 840);
         var model = {
             state: null,
             mesh: null,
@@ -315,19 +314,30 @@
             showConstraints: true,
             showMesh: false,
             selectedId: null,
-            newLineMode: 'auto' // 'auto' | 'vertical' | 'horizontal' | 'arbitrary'
+            newLineMode: 'auto', // 'auto' | 'vertical' | 'horizontal' | 'arbitrary'
+            tool: 'constraint'   // 'constraint' | 'straight' | 'hand' | 'zoom'
         };
         var cssW = 0, cssH = 0, dpr = 1;
-        var rect = { x: 0, y: 0, w: 100, h: 100 }; // vùng ảnh hiển thị trong canvas (px CSS)
+        var fitScale = 1;
+        var zoom = 1;       // hệ số so với Fit (1 = vừa khung)
+        var panX = 0;       // dịch tâm ảnh (px CSS)
+        var panY = 0;
+        var rect = { x: 0, y: 0, w: 100, h: 100 };
         var queued = false;
-        var drag = null; // { kind: 'draw'|'p0'|'p1'|'mid'|'rotate', id, pointerId, startAngle }
+        var drag = null;    // { kind: 'draw'|'p0'|'p1'|'mid'|'rotate'|'pan', ... }
         var hoverPt = null; // [x, y] CSS px
+        var spaceDown = false;
         var loupeCanvas = opts.loupeCanvas || null;
         var loupeCtx = loupeCanvas ? loupeCanvas.getContext('2d') : null;
         var lastWarpedCanvas = null;
+        var lastTile = { u0: 0, v0: 0, uSpan: 1, vSpan: 1 };
 
         function activeImage() {
             return model.image || demoImg;
+        }
+
+        function effectiveTool() {
+            return spaceDown ? 'hand' : model.tool;
         }
 
         function size() {
@@ -340,16 +350,33 @@
                 canvas.width = Math.round(w * ratio);
                 canvas.height = Math.round(h * ratio);
             }
-            var imgW = model.state ? model.state.width : 640;
-            var imgH = model.state ? model.state.height : 420;
-            var padX = Math.max(8, cssW * PAD);
-            var padY = Math.max(8, cssH * PAD);
+            var imgW = model.state ? model.state.width : 1280;
+            var imgH = model.state ? model.state.height : 840;
+            var padX = Math.max(12, cssW * PAD);
+            var padY = Math.max(12, cssH * PAD);
             var availW = Math.max(20, cssW - padX * 2);
             var availH = Math.max(20, cssH - padY * 2);
-            var sc = Math.min(availW / imgW, availH / imgH);
+            fitScale = Math.min(availW / imgW, availH / imgH);
+            var sc = fitScale * zoom;
             var rw = imgW * sc;
             var rh = imgH * sc;
-            rect = { x: (cssW - rw) * 0.5, y: (cssH - rh) * 0.5, w: rw, h: rh };
+            rect = {
+                x: (cssW - rw) * 0.5 + panX,
+                y: (cssH - rh) * 0.5 + panY,
+                w: rw,
+                h: rh
+            };
+        }
+
+        function emitViewChange() {
+            if (!opts.onViewChange) return;
+            var imgW = model.state ? model.state.width : 1280;
+            opts.onViewChange({
+                zoom: zoom,
+                zoomPercent: (rect.w / imgW) * 100,
+                fitPercent: fitScale * 100,
+                tool: model.tool
+            });
         }
 
         function uvToScreen(u, v) {
@@ -360,7 +387,6 @@
             return [(sx - rect.x) / rect.w, (sy - rect.y) / rect.h];
         }
 
-        // Chuyển UV nguồn [0..1] sang toạ độ màn hình (có qua mesh nếu đang bật Preview)
         function srcUvToScreen(u, v) {
             if (model.preview && model.mesh) {
                 var mapped = P.mapForward(model.mesh, u, v);
@@ -369,7 +395,6 @@
             return uvToScreen(u, v);
         }
 
-        // Chuyển toạ độ màn hình về UV nguồn [0..1] (dùng ánh xạ nghịch khi đang bật Preview)
         function screenToSrcUv(sx, sy) {
             var duv = screenToDisplayUv(sx, sy);
             if (model.preview && model.mesh) {
@@ -379,19 +404,71 @@
             return [Math.max(0, Math.min(1, duv[0])), Math.max(0, Math.min(1, duv[1]))];
         }
 
+        function setZoomAt(nextZoom, cx, cy) {
+            size();
+            var clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextZoom));
+            if (Math.abs(clamped - zoom) < 1e-4) return;
+            var px = cx !== undefined ? cx : cssW * 0.5;
+            var py = cy !== undefined ? cy : cssH * 0.5;
+            var duv = screenToDisplayUv(px, py);
+            zoom = clamped;
+            var imgW = model.state ? model.state.width : 1280;
+            var imgH = model.state ? model.state.height : 840;
+            var newW = imgW * fitScale * zoom;
+            var newH = imgH * fitScale * zoom;
+            var targetX = px - duv[0] * newW;
+            var targetY = py - duv[1] * newH;
+            panX = targetX - (cssW - newW) * 0.5;
+            panY = targetY - (cssH - newH) * 0.5;
+            if (zoom <= 1.01) {
+                panX = 0;
+                panY = 0;
+            }
+            size();
+            emitViewChange();
+            schedule();
+        }
+
+        function zoomFit() {
+            zoom = 1;
+            panX = 0;
+            panY = 0;
+            size();
+            emitViewChange();
+            schedule();
+        }
+
+        function zoomActual() {
+            size();
+            if (fitScale > 1e-6) {
+                setZoomAt(1 / fitScale, cssW * 0.5, cssH * 0.5);
+            }
+        }
+
         function drawCheckerboard(x, y, w, h) {
-            var tile = 8;
+            var vx0 = Math.max(0, x);
+            var vy0 = Math.max(0, y);
+            var vx1 = Math.min(cssW, x + w);
+            var vy1 = Math.min(cssH, y + h);
+            if (vx1 <= vx0 || vy1 <= vy0) return;
+            var tile = 10;
             ctx.save();
             ctx.beginPath();
-            ctx.rect(x, y, w, h);
+            ctx.rect(vx0, vy0, vx1 - vx0, vy1 - vy0);
             ctx.clip();
-            ctx.fillStyle = '#242424';
-            ctx.fillRect(x, y, w, h);
-            ctx.fillStyle = '#303030';
+            ctx.fillStyle = '#d4d4d4';
+            ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
+            ctx.fillStyle = '#a8a8a8';
+            var startC = Math.floor((vx0 - x) / tile);
+            var endC = Math.ceil((vx1 - x) / tile);
+            var startR = Math.floor((vy0 - y) / tile);
+            var endR = Math.ceil((vy1 - y) / tile);
             var r, c;
-            for (r = 0; r < Math.ceil(h / tile); r += 1) {
-                for (c = (r % 2); c < Math.ceil(w / tile); c += 2) {
-                    ctx.fillRect(x + c * tile, y + r * tile, tile, tile);
+            for (r = startR; r < endR; r += 1) {
+                for (c = startC; c < endC; c += 1) {
+                    if ((r + c) & 1) {
+                        ctx.fillRect(x + c * tile, y + r * tile, tile, tile);
+                    }
                 }
             }
             ctx.restore();
@@ -402,8 +479,8 @@
             ctx.beginPath();
             ctx.rect(rect.x, rect.y, rect.w, rect.h);
             ctx.clip();
-            ctx.strokeStyle = 'rgba(79, 209, 197, 0.34)';
-            ctx.lineWidth = 0.85;
+            ctx.strokeStyle = 'rgba(79, 209, 197, 0.42)';
+            ctx.lineWidth = 0.9;
             var r, c, idx, p;
             for (r = 0; r < mesh.ny; r += 1) {
                 ctx.beginPath();
@@ -459,7 +536,6 @@
                 color = P.LINE_COLORS[line.mode] || P.LINE_COLORS.arbitrary;
                 pts = linePointsOnScreen(line);
 
-                // Viền tối dưới nét màu giúp đường nổi bật trên cả nền sáng lẫn nền tối
                 ctx.save();
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
@@ -469,28 +545,26 @@
                     else ctx.lineTo(pts[j][0], pts[j][1]);
                 }
                 ctx.strokeStyle = 'rgba(0, 0, 0, 0.72)';
-                ctx.lineWidth = selected ? 4.4 : 3.4;
+                ctx.lineWidth = selected ? 4.4 : 3.2;
                 ctx.stroke();
                 ctx.strokeStyle = color;
-                ctx.lineWidth = selected ? 2.4 : 1.8;
+                ctx.lineWidth = selected ? 2.4 : 1.7;
                 ctx.stroke();
 
                 p0 = pts[0];
                 p1 = pts[pts.length - 1];
                 pm = pts[Math.floor(pts.length / 2)];
 
-                // Vòng xoay góc cho đường đang chọn (giống vòng xoay Adaptive Wide Angle)
                 if (selected && line.mode !== 'unfixed') {
                     rot = rotationHandlePos(line);
                     ctx.beginPath();
                     ctx.setLineDash([3, 3]);
                     ctx.arc(rot.cx, rot.cy, ROT_RADIUS, 0, Math.PI * 2);
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
                     ctx.lineWidth = 1;
                     ctx.stroke();
                     ctx.setLineDash([]);
 
-                    // Tay nắm xoay
                     ctx.beginPath();
                     ctx.arc(rot.x, rot.y, 4.5, 0, Math.PI * 2);
                     ctx.fillStyle = '#ffffff';
@@ -499,13 +573,12 @@
                     ctx.lineWidth = 1.6;
                     ctx.stroke();
 
-                    // Nhãn góc khi đang xoay
                     if (drag && drag.kind === 'rotate' && drag.id === line.id) {
                         var deg = (rot.angle * 180 / Math.PI);
                         var label = deg.toFixed(1) + '°';
-                        ctx.font = '600 10px "Segoe UI", sans-serif';
+                        ctx.font = '600 11px sans-serif';
                         var tw = ctx.measureText(label).width + 10;
-                        ctx.fillStyle = 'rgba(20, 20, 20, 0.88)';
+                        ctx.fillStyle = 'rgba(20, 20, 20, 0.9)';
                         ctx.fillRect(rot.x + 8, rot.y - 10, tw, 18);
                         ctx.fillStyle = '#ffffff';
                         ctx.textBaseline = 'middle';
@@ -513,7 +586,7 @@
                     }
                 }
 
-                // Điểm giữa (hình thoi nhỏ để kéo độ cong)
+                // Điểm giữa (hình thoi kéo độ cong)
                 ctx.beginPath();
                 ctx.moveTo(pm[0], pm[1] - 4.5);
                 ctx.lineTo(pm[0] + 4.5, pm[1]);
@@ -529,7 +602,7 @@
                 // Hai đầu mút
                 [p0, p1].forEach(function (ep) {
                     ctx.beginPath();
-                    ctx.arc(ep[0], ep[1], selected ? 5 : 4, 0, Math.PI * 2);
+                    ctx.arc(ep[0], ep[1], selected ? 5 : 3.8, 0, Math.PI * 2);
                     ctx.fillStyle = color;
                     ctx.fill();
                     ctx.strokeStyle = '#ffffff';
@@ -546,47 +619,76 @@
             var lw = loupeCanvas.width;
             var lh = loupeCanvas.height;
             loupeCtx.clearRect(0, 0, lw, lh);
-            loupeCtx.fillStyle = '#181818';
+            loupeCtx.fillStyle = '#1c1c1c';
             loupeCtx.fillRect(0, 0, lw, lh);
 
-            if (!hoverPt || !model.state) {
-                loupeCtx.fillStyle = 'rgba(255,255,255,0.32)';
-                loupeCtx.font = '600 10px "Segoe UI", sans-serif';
-                loupeCtx.textAlign = 'center';
-                loupeCtx.textBaseline = 'middle';
-                loupeCtx.fillText('Kính lúp chi tiết', lw * 0.5, lh * 0.5);
-                return;
-            }
+            if (!model.state) return;
+
+            // Khi chuột chưa di vào canvas, hiển thị vùng giữa ảnh để hộp Detail luôn sống động
+            var pt = hoverPt || [rect.x + rect.w * 0.5, rect.y + rect.h * 0.5];
+            var duv = screenToDisplayUv(pt[0], pt[1]);
 
             var srcImg = (model.preview && lastWarpedCanvas) ? lastWarpedCanvas : activeImage();
             var sw = srcImg.naturalWidth || srcImg.width;
             var sh = srcImg.naturalHeight || srcImg.height;
-            var duv = screenToDisplayUv(hoverPt[0], hoverPt[1]);
-            var px = duv[0] * sw;
-            var py = duv[1] * sh;
+            var px, py;
+            if (model.preview && lastWarpedCanvas) {
+                px = ((duv[0] - lastTile.u0) / lastTile.uSpan) * sw;
+                py = ((duv[1] - lastTile.v0) / lastTile.vSpan) * sh;
+            } else {
+                px = duv[0] * sw;
+                py = duv[1] * sh;
+            }
             var cropW = lw / LOUPE_ZOOM;
             var cropH = lh / LOUPE_ZOOM;
 
             loupeCtx.save();
             loupeCtx.imageSmoothingEnabled = false;
             loupeCtx.drawImage(srcImg, px - cropW * 0.5, py - cropH * 0.5, cropW, cropH, 0, 0, lw, lh);
+
+            // Vẽ lại các đường ràng buộc phóng to bên trong kính lúp (giống hộp Detail của Photoshop)
+            if (model.showConstraints && model.state.constraints && model.state.constraints.length) {
+                var list = model.state.constraints;
+                var scaleToLoupe = (LOUPE_ZOOM * (model.preview && lastWarpedCanvas ? (sw / (rect.w * lastTile.uSpan)) : (sw / rect.w)));
+                if (isFinite(scaleToLoupe) && scaleToLoupe > 0) {
+                    for (var i = 0; i < list.length; i += 1) {
+                        var line = list[i];
+                        var pts = linePointsOnScreen(line);
+                        loupeCtx.beginPath();
+                        for (var j = 0; j < pts.length; j += 1) {
+                            var lx = lw * 0.5 + (pts[j][0] - pt[0]) * scaleToLoupe;
+                            var ly = lh * 0.5 + (pts[j][1] - pt[1]) * scaleToLoupe;
+                            if (j === 0) loupeCtx.moveTo(lx, ly); else loupeCtx.lineTo(lx, ly);
+                        }
+                        loupeCtx.strokeStyle = P.LINE_COLORS[line.mode] || P.LINE_COLORS.arbitrary;
+                        loupeCtx.lineWidth = 1.4;
+                        loupeCtx.stroke();
+                    }
+                }
+            }
             loupeCtx.restore();
 
-            // Tâm ngắm chữ thập chính xác
+            // Tâm ngắm chữ thập chính xác ở giữa hộp Detail
             var cx = Math.floor(lw * 0.5) + 0.5;
             var cy = Math.floor(lh * 0.5) + 0.5;
-            loupeCtx.strokeStyle = 'rgba(0,0,0,0.65)';
-            loupeCtx.lineWidth = 2.5;
+            var arm = 9;
+            var gap = 3;
+            loupeCtx.strokeStyle = 'rgba(0,0,0,0.75)';
+            loupeCtx.lineWidth = 2.6;
             loupeCtx.beginPath();
-            loupeCtx.moveTo(cx, 0); loupeCtx.lineTo(cx, lh);
-            loupeCtx.moveTo(0, cy); loupeCtx.lineTo(lw, cy);
+            loupeCtx.moveTo(cx - arm, cy); loupeCtx.lineTo(cx - gap, cy);
+            loupeCtx.moveTo(cx + gap, cy); loupeCtx.lineTo(cx + arm, cy);
+            loupeCtx.moveTo(cx, cy - arm); loupeCtx.lineTo(cx, cy - gap);
+            loupeCtx.moveTo(cx, cy + gap); loupeCtx.lineTo(cx, cy + arm);
             loupeCtx.stroke();
 
-            loupeCtx.strokeStyle = '#44ba76';
-            loupeCtx.lineWidth = 1;
+            loupeCtx.strokeStyle = '#ffffff';
+            loupeCtx.lineWidth = 1.1;
             loupeCtx.beginPath();
-            loupeCtx.moveTo(cx, 0); loupeCtx.lineTo(cx, lh);
-            loupeCtx.moveTo(0, cy); loupeCtx.lineTo(lw, cy);
+            loupeCtx.moveTo(cx - arm, cy); loupeCtx.lineTo(cx - gap, cy);
+            loupeCtx.moveTo(cx + gap, cy); loupeCtx.lineTo(cx + arm, cy);
+            loupeCtx.moveTo(cx, cy - arm); loupeCtx.lineTo(cx, cy - gap);
+            loupeCtx.moveTo(cx, cy + gap); loupeCtx.lineTo(cx, cy + arm);
             loupeCtx.stroke();
         }
 
@@ -596,26 +698,41 @@
             size();
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, cssW, cssH);
-            ctx.fillStyle = '#181818';
+            ctx.fillStyle = '#1e1e1e';
             ctx.fillRect(0, 0, cssW, cssH);
 
             drawCheckerboard(rect.x, rect.y, rect.w, rect.h);
 
             var img = activeImage();
             if (model.preview && model.mesh) {
-                var pw = Math.max(64, Math.round(rect.w * dpr));
-                var ph = Math.max(64, Math.round(rect.h * dpr));
-                if (glr) {
-                    lastWarpedCanvas = glr.renderTile(img, model.mesh, pw, ph, 0, 0, 1, 1);
-                    ctx.drawImage(lastWarpedCanvas, rect.x, rect.y, rect.w, rect.h);
-                } else {
-                    if (!lastWarpedCanvas || lastWarpedCanvas.width !== pw || lastWarpedCanvas.height !== ph) {
-                        lastWarpedCanvas = document.createElement('canvas');
-                        lastWarpedCanvas.width = pw;
-                        lastWarpedCanvas.height = ph;
+                // Chỉ kết xuất phần vùng ảnh đang hiển thị trong viewport để giữ sắc nét ở mọi mức zoom
+                var vx0 = Math.max(rect.x, 0);
+                var vy0 = Math.max(rect.y, 0);
+                var vx1 = Math.min(rect.x + rect.w, cssW);
+                var vy1 = Math.min(rect.y + rect.h, cssH);
+                if (vx1 > vx0 && vy1 > vy0) {
+                    var u0 = (vx0 - rect.x) / rect.w;
+                    var v0 = (vy0 - rect.y) / rect.h;
+                    var uSpan = (vx1 - vx0) / rect.w;
+                    var vSpan = (vy1 - vy0) / rect.h;
+                    var pw = Math.max(64, Math.min(2048, Math.round((vx1 - vx0) * dpr)));
+                    var ph = Math.max(64, Math.min(2048, Math.round((vy1 - vy0) * dpr)));
+                    if (glr) {
+                        lastTile = { u0: u0, v0: v0, uSpan: uSpan, vSpan: vSpan };
+                        lastWarpedCanvas = glr.renderTile(img, model.mesh, pw, ph, u0, v0, uSpan, vSpan);
+                        ctx.drawImage(lastWarpedCanvas, vx0, vy0, vx1 - vx0, vy1 - vy0);
+                    } else {
+                        var fw = Math.max(64, Math.min(1600, Math.round(rect.w * dpr)));
+                        var fh = Math.max(64, Math.min(1600, Math.round(rect.h * dpr)));
+                        if (!lastWarpedCanvas || lastWarpedCanvas.width !== fw || lastWarpedCanvas.height !== fh) {
+                            lastWarpedCanvas = document.createElement('canvas');
+                            lastWarpedCanvas.width = fw;
+                            lastWarpedCanvas.height = fh;
+                        }
+                        lastTile = { u0: 0, v0: 0, uSpan: 1, vSpan: 1 };
+                        renderWarp2D(lastWarpedCanvas.getContext('2d'), img, model.mesh, fw, fh);
+                        ctx.drawImage(lastWarpedCanvas, rect.x, rect.y, rect.w, rect.h);
                     }
-                    renderWarp2D(lastWarpedCanvas.getContext('2d'), img, model.mesh, pw, ph);
-                    ctx.drawImage(lastWarpedCanvas, rect.x, rect.y, rect.w, rect.h);
                 }
             } else {
                 ctx.drawImage(img, rect.x, rect.y, rect.w, rect.h);
@@ -625,8 +742,7 @@
                 drawMeshOverlay(model.mesh);
             }
 
-            // Viền khung ảnh
-            ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+            ctx.strokeStyle = 'rgba(255,255,255,0.22)';
             ctx.lineWidth = 1;
             ctx.strokeRect(rect.x + 0.5, rect.y + 0.5, rect.w - 1, rect.h - 1);
 
@@ -635,6 +751,7 @@
             }
 
             drawLoupe();
+            emitViewChange();
         }
 
         function schedule() {
@@ -661,7 +778,6 @@
             if (!model.state || !model.showConstraints) return null;
             var list = model.state.constraints || [];
             var i, line, p0, p1, pm, rot, pts, j;
-            // 1) Ưu tiên tay nắm xoay của đường đang chọn
             for (i = list.length - 1; i >= 0; i -= 1) {
                 line = list[i];
                 if (line.id === model.selectedId && line.mode !== 'unfixed') {
@@ -671,7 +787,6 @@
                     }
                 }
             }
-            // 2) Đầu mút và điểm giữa
             for (i = list.length - 1; i >= 0; i -= 1) {
                 line = list[i];
                 p0 = srcUvToScreen(line.p0[0], line.p0[1]);
@@ -681,7 +796,6 @@
                 if (dist2(pt, p1) <= HIT_HANDLE * HIT_HANDLE) return { kind: 'p1', id: line.id, line: line };
                 if (dist2(pt, pm) <= HIT_HANDLE * HIT_HANDLE) return { kind: 'mid', id: line.id, line: line };
             }
-            // 3) Thân đường ràng buộc
             for (i = list.length - 1; i >= 0; i -= 1) {
                 line = list[i];
                 pts = linePointsOnScreen(line);
@@ -711,13 +825,26 @@
             if (opts.onChange) opts.onChange(model.state, model.selectedId, !!commit);
         }
 
+        function updateCursor(pt, ev) {
+            var tool = effectiveTool();
+            if (tool === 'hand') {
+                canvas.style.cursor = drag && drag.kind === 'pan' ? 'grabbing' : 'grab';
+                return;
+            }
+            if (tool === 'zoom') {
+                canvas.style.cursor = (ev && ev.altKey) ? 'zoom-out' : 'zoom-in';
+                return;
+            }
+            var hit = pt ? hitTest(pt) : null;
+            canvas.style.cursor = !hit ? 'crosshair' : (hit.kind === 'rotate' ? 'grab' : 'pointer');
+        }
+
         canvas.addEventListener('pointerdown', function (ev) {
             if (!model.state) return;
             size();
             var pt = pointerPos(ev);
             hoverPt = pt;
 
-            // Chuột phải: mở menu ngữ cảnh cho đường ràng buộc
             if (ev.button === 2) {
                 var rHit = hitTest(pt);
                 if (rHit && opts.onContextMenu) {
@@ -730,7 +857,22 @@
                 }
                 return;
             }
+            if (ev.button === 1 || (ev.button === 0 && effectiveTool() === 'hand')) {
+                ev.preventDefault();
+                canvas.focus();
+                try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+                drag = { kind: 'pan', pointerId: ev.pointerId, startX: pt[0], startY: pt[1], panX: panX, panY: panY };
+                updateCursor(pt, ev);
+                return;
+            }
             if (ev.button !== 0) return;
+
+            if (effectiveTool() === 'zoom') {
+                ev.preventDefault();
+                canvas.focus();
+                setZoomAt(ev.altKey ? zoom / 1.35 : zoom * 1.35, pt[0], pt[1]);
+                return;
+            }
 
             var hit = hitTest(pt);
             canvas.focus();
@@ -750,7 +892,6 @@
                 return;
             }
 
-            // Vẽ đường ràng buộc mới bằng cách kéo trên ảnh
             var startUv = screenToSrcUv(pt[0], pt[1]);
             var newId = 'c_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
             var mode = model.newLineMode === 'auto' ? 'unfixed' : model.newLineMode;
@@ -764,7 +905,14 @@
             };
             model.state.constraints.push(newLine);
             model.selectedId = newId;
-            drag = { kind: 'draw', id: newId, pointerId: ev.pointerId, shift: ev.shiftKey, hadAuto: model.newLineMode === 'auto' };
+            drag = {
+                kind: 'draw',
+                id: newId,
+                pointerId: ev.pointerId,
+                shift: ev.shiftKey,
+                hadAuto: model.newLineMode === 'auto',
+                straight: model.tool === 'straight'
+            };
             emitChange(false);
             schedule();
         });
@@ -775,9 +923,15 @@
             hoverPt = pt;
 
             if (!drag) {
-                var hit = hitTest(pt);
-                canvas.style.cursor = !hit ? 'crosshair' : (hit.kind === 'rotate' ? 'grab' : 'pointer');
+                updateCursor(pt, ev);
                 drawLoupe();
+                return;
+            }
+
+            if (drag.kind === 'pan') {
+                panX = drag.panX + (pt[0] - drag.startX);
+                panY = drag.panY + (pt[1] - drag.startY);
+                schedule();
                 return;
             }
 
@@ -787,7 +941,11 @@
             if (drag.kind === 'draw') {
                 var uv = screenToSrcUv(pt[0], pt[1]);
                 line.p1 = uv;
-                line.mid = P.suggestMidpoint(line.p0, line.p1, model.state.mode, model.state.curvature, model.state.width / model.state.height);
+                if (drag.straight) {
+                    line.mid = [(line.p0[0] + line.p1[0]) * 0.5, (line.p0[1] + line.p1[1]) * 0.5];
+                } else {
+                    line.mid = P.suggestMidpoint(line.p0, line.p1, model.state.mode, model.state.curvature, model.state.width / model.state.height);
+                }
                 if (ev.shiftKey) {
                     var dx = Math.abs((line.p1[0] - line.p0[0]) * model.state.width);
                     var dy = Math.abs((line.p1[1] - line.p0[1]) * model.state.height);
@@ -822,7 +980,6 @@
             if (drag.kind === 'rotate') {
                 var pm = srcUvToScreen(line.mid[0], line.mid[1]);
                 var ang = Math.atan2(pt[1] - pm[1], pt[0] - pm[0]) + Math.PI * 0.5;
-                // Giữ Shift để bắt góc 0° / 90°
                 if (ev.shiftKey) {
                     ang = Math.round(ang / (Math.PI / 4)) * (Math.PI / 4);
                 }
@@ -838,12 +995,15 @@
             var cur = drag;
             drag = null;
             try { canvas.releasePointerCapture(cur.pointerId); } catch (e) { /* ignore */ }
+            if (cur.kind === 'pan') {
+                updateCursor(hoverPt, ev);
+                return;
+            }
             var line = findConstraint(cur.id);
             if (cur.kind === 'draw' && line) {
                 var dx = (line.p1[0] - line.p0[0]) * rect.w;
                 var dy = (line.p1[1] - line.p0[1]) * rect.h;
                 if (Math.sqrt(dx * dx + dy * dy) < 10) {
-                    // Quá ngắn -> huỷ đường vẽ nhầm
                     model.state.constraints = model.state.constraints.filter(function (c) { return c.id !== cur.id; });
                     model.selectedId = null;
                 } else if (cur.hadAuto && line.mode === 'unfixed') {
@@ -862,6 +1022,13 @@
         canvas.addEventListener('contextmenu', function (ev) {
             ev.preventDefault();
         });
+        canvas.addEventListener('wheel', function (ev) {
+            if (!model.state) return;
+            ev.preventDefault();
+            var pt = pointerPos(ev);
+            var factor = ev.deltaY < 0 ? 1.18 : (1 / 1.18);
+            setZoomAt(zoom * factor, pt[0], pt[1]);
+        }, { passive: false });
 
         canvas.addEventListener('keydown', function (ev) {
             if (!model.state) return;
@@ -871,10 +1038,24 @@
                 model.selectedId = null;
                 emitChange(true);
                 schedule();
-            } else if (ev.key === 'Escape') {
+            } else if (ev.key === 'Escape' && model.selectedId) {
+                ev.stopPropagation();
                 model.selectedId = null;
                 emitChange(false);
                 schedule();
+            }
+        });
+
+        window.addEventListener('keydown', function (ev) {
+            if (ev.code === 'Space' && !spaceDown && document.activeElement && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT') {
+                spaceDown = true;
+                updateCursor(hoverPt, ev);
+            }
+        });
+        window.addEventListener('keyup', function (ev) {
+            if (ev.code === 'Space' && spaceDown) {
+                spaceDown = false;
+                updateCursor(hoverPt, ev);
             }
         });
 
@@ -882,12 +1063,21 @@
             set: function (patch) {
                 if ('image' in patch && glr) glr.invalidateImage();
                 Object.keys(patch).forEach(function (k) { model[k] = patch[k]; });
+                updateCursor(hoverPt);
                 schedule();
             },
             setLoupe: function (el) {
                 loupeCanvas = el || null;
                 loupeCtx = loupeCanvas ? loupeCanvas.getContext('2d') : null;
                 drawLoupe();
+            },
+            zoomIn: function () { setZoomAt(zoom * 1.25); },
+            zoomOut: function () { setZoomAt(zoom / 1.25); },
+            zoomFit: zoomFit,
+            zoomActual: zoomActual,
+            getView: function () {
+                var imgW = model.state ? model.state.width : 1280;
+                return { zoom: zoom, zoomPercent: (rect.w / imgW) * 100, tool: model.tool };
             },
             redraw: schedule
         };

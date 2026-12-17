@@ -174,7 +174,6 @@ for (const keyframe of ['pkTilt', 'pkDot', 'pkSpin', 'pkDip', 'fo-spin']) {
 assert.match(layout, /@keyframes seg-kick\b/, 'seg-kick keyframe in layout.css');
 
 const iconSegments = [
-    ['persp-segment[mode]', /<div class="persp-segment"[^>]*data-key="mode">([\s\S]*?)<\/div>/],
     ['ef-segment', /<div class="ef-segment"[^>]*>([\s\S]*?)<\/div>/]
 ];
 for (const [name, re] of iconSegments) {

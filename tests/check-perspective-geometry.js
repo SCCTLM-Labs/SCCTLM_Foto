@@ -151,6 +151,54 @@ function checkNoNaNAndNoFlip(mesh, label) {
     assert.ok(crop.right - crop.left > 1000 && crop.bottom - crop.top > 800, 'inscribed crop keeps main image area');
 }
 
+// 8b. Video-grade stress test: 16 simultaneous mixed Vertical/Horizontal/Arbitrary curved constraints
+{
+    const stressConstraints = [
+        // 7 Vertical walls/doorframes/pillars across left, center, right
+        { id: 'v1', p0: [0.09, 0.10], mid: [0.06, 0.50], p1: [0.11, 0.90], mode: 'vertical' },
+        { id: 'v2', p0: [0.22, 0.12], mid: [0.20, 0.52], p1: [0.23, 0.88], mode: 'vertical' },
+        { id: 'v3', p0: [0.36, 0.14], mid: [0.35, 0.50], p1: [0.37, 0.86], mode: 'vertical' },
+        { id: 'v4', p0: [0.49, 0.12], mid: [0.49, 0.50], p1: [0.50, 0.88], mode: 'vertical' },
+        { id: 'v5', p0: [0.63, 0.14], mid: [0.64, 0.50], p1: [0.62, 0.86], mode: 'vertical' },
+        { id: 'v6', p0: [0.77, 0.12], mid: [0.79, 0.52], p1: [0.76, 0.88], mode: 'vertical' },
+        { id: 'v7', p0: [0.90, 0.10], mid: [0.93, 0.50], p1: [0.89, 0.90], mode: 'vertical' },
+        // 3 Horizontal beams / horizon / baseboard
+        { id: 'h1', p0: [0.10, 0.14], mid: [0.50, 0.08], p1: [0.90, 0.14], mode: 'horizontal' },
+        { id: 'h2', p0: [0.08, 0.54], mid: [0.50, 0.52], p1: [0.92, 0.54], mode: 'horizontal' },
+        { id: 'h3', p0: [0.12, 0.88], mid: [0.50, 0.93], p1: [0.88, 0.88], mode: 'horizontal' },
+        // 6 Arbitrary ceiling/floor perspective diagonals
+        { id: 'a1', p0: [0.08, 0.18], mid: [0.25, 0.23], p1: [0.42, 0.30], mode: 'arbitrary' },
+        { id: 'a2', p0: [0.08, 0.24], mid: [0.25, 0.28], p1: [0.42, 0.34], mode: 'arbitrary' },
+        { id: 'a3', p0: [0.42, 0.30], mid: [0.68, 0.24], p1: [0.92, 0.20], mode: 'arbitrary' },
+        { id: 'a4', p0: [0.42, 0.34], mid: [0.68, 0.29], p1: [0.92, 0.26], mode: 'arbitrary' },
+        { id: 'a5', p0: [0.35, 0.58], mid: [0.60, 0.69], p1: [0.86, 0.82], mode: 'arbitrary' },
+        { id: 'a6', p0: [0.16, 0.86], mid: [0.38, 0.72], p1: [0.60, 0.60], mode: 'arbitrary' }
+    ];
+    const st = P.createState(1920, 1280, { mode: 'panorama', curvature: 42, scale: 98, constraints: stressConstraints });
+    const t0 = Date.now();
+    const mesh = P.solveMesh(st);
+    const elapsedMs = Date.now() - t0;
+    checkNoNaNAndNoFlip(mesh, 'stress-16');
+    assert.ok(elapsedMs < 250, `16-constraint solve must be fast, got ${elapsedMs}ms`);
+
+    // Verify strong RMS straightness error reduction across all 16 lines
+    const baseMesh = P.solveMesh(P.createState(1920, 1280, { mode: 'panorama', curvature: 42, scale: 98, constraints: [] }));
+    let beforeSum = 0, afterSum = 0;
+    for (const c of stressConstraints) {
+        const beforePts = sampleMappedLine(baseMesh, c);
+        const afterPts = sampleMappedLine(mesh, c);
+        const errOf = (pts) => {
+            if (c.mode === 'vertical') return Math.max(...pts.map((p) => p[0])) - Math.min(...pts.map((p) => p[0]));
+            if (c.mode === 'horizontal') return Math.max(...pts.map((p) => p[1])) - Math.min(...pts.map((p) => p[1]));
+            return collinearityResidual(pts);
+        };
+        beforeSum += errOf(beforePts);
+        afterSum += errOf(afterPts);
+    }
+    const reductionPct = (1 - afterSum / beforeSum) * 100;
+    assert.ok(reductionPct > 70, `16-constraint stress test must reduce straightness error >70%, got ${reductionPct.toFixed(1)}%`);
+}
+
 // 9. Modes & spec validator
 assert.equal(P.resolveMode('auto', 4000, 1500), 'panorama');
 assert.equal(P.resolveMode('auto', 3000, 2000), 'perspective');

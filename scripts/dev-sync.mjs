@@ -15,6 +15,7 @@ const SKIP = new Set(['version.json']);
 const SHELL_FILES = [
   path.join('CSXS', 'manifest.xml'),
   'loader.html',
+  'perspective-loader.html',
   'loader.js',
   'loader-core.js'
 ];

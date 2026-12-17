@@ -154,6 +154,16 @@
       var url = 'https://github.com/' + hostMeta.repo + '/releases/latest/download/' + hostMeta.ccxAsset;
       postToUxp({ type: 'openExternal', url: url });
       return url;
+    },
+    openPerspectiveWindow: function (cb) {
+      postToUxp({ type: 'openPerspectiveWindow' }).then(function (res) {
+        if (cb) cb(res);
+      });
+    },
+    closePerspectiveWindow: function (cb) {
+      postToUxp({ type: 'closePerspectiveWindow' }).then(function (res) {
+        if (cb) cb(res);
+      });
     }
   };
 
@@ -190,6 +200,12 @@
   CSInterface.prototype.removeEventListener = function () {};
   CSInterface.prototype.dispatchEvent = function () {};
   CSInterface.prototype.openURLInDefaultBrowser = function (url) { root.scctlmFotoHost.openExternal(url); };
+  CSInterface.prototype.requestOpenExtension = function (extId) {
+    if (extId === 'vn.scctlm.foto.perspective') root.scctlmFotoHost.openPerspectiveWindow();
+  };
+  CSInterface.prototype.closeExtension = function () {
+    root.scctlmFotoHost.closePerspectiveWindow();
+  };
   CSInterface.prototype.evalScript = function (script, callback) {
     root.scctlmFotoHost.query(script, callback);
   };

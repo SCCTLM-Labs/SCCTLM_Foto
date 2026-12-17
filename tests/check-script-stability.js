@@ -9,11 +9,12 @@ const html = read('src/app/index.html');
 const manifest = read('src/CSXS/manifest.xml');
 assert.match(manifest, /<Menu>SCCTLM_Foto<\/Menu>/);
 assert.match(manifest, /<Size><Height>580<\/Height><Width>300<\/Width><\/Size>/);
-assert.equal((manifest.match(/\.\/icons\/icon\.png/g) || []).length, 4);
-// The GitHub updater compares release tags with the panel Version; bundle and panel must agree.
+assert.equal((manifest.match(/\.\/icons\/icon\.png/g) || []).length, 8);
+// The GitHub updater compares release tags with the panel Version; bundle, panel and perspective window must agree.
 const bundleVersion = /ExtensionBundleVersion="(\d+\.\d+\.\d+)"/.exec(manifest);
 const panelVersion = /<Extension Id="vn\.scctlm\.foto\.panel" Version="(\d+\.\d+\.\d+)"/.exec(manifest);
-assert.ok(bundleVersion && panelVersion && bundleVersion[1] === panelVersion[1], 'manifest versions must match (x.y.z)');
+const perspVersion = /<Extension Id="vn\.scctlm\.foto\.perspective" Version="(\d+\.\d+\.\d+)"/.exec(manifest);
+assert.ok(bundleVersion && panelVersion && perspVersion && bundleVersion[1] === panelVersion[1] && bundleVersion[1] === perspVersion[1], 'manifest versions must match (x.y.z)');
 const names = [...new Set([...html.matchAll(/doa\('([^']+)'\)/g)].map(m => m[1]))];
 const main = read('src/app/jsx/main.jsx');
 const skinFiles = fs.readdirSync(path.join(root, 'src/app/jsx')).filter(name => /^skin-.*\.jsx$/.test(name));

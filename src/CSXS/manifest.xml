@@ -3,6 +3,7 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <ExtensionList>
         <Extension Id="vn.scctlm.foto.panel" Version="0.4.1" />
+        <Extension Id="vn.scctlm.foto.perspective" Version="0.4.1" />
     </ExtensionList>
     <ExecutionEnvironment>
         <HostList>
@@ -38,6 +39,35 @@
                         <Size><Height>580</Height><Width>300</Width></Size>
                         <MaxSize><Height>2000</Height><Width>600</Width></MaxSize>
                         <MinSize><Height>300</Height><Width>300</Width></MinSize>
+                    </Geometry>
+                    <Icons>
+                        <Icon Type="Normal">./icons/icon.png</Icon>
+                        <Icon Type="RollOver">./icons/icon.png</Icon>
+                        <Icon Type="DarkNormal">./icons/icon.png</Icon>
+                        <Icon Type="DarkRollOver">./icons/icon.png</Icon>
+                    </Icons>
+                </UI>
+            </DispatchInfo>
+        </Extension>
+        <Extension Id="vn.scctlm.foto.perspective">
+            <DispatchInfo>
+                <Resources>
+                    <MainPath>./perspective-loader.html</MainPath>
+                    <CEFCommandLine>
+                        <Parameter>--enable-nodejs</Parameter>
+                        <Parameter>--mixed-context</Parameter>
+                    </CEFCommandLine>
+                </Resources>
+                <Lifecycle>
+                    <AutoVisible>true</AutoVisible>
+                </Lifecycle>
+                <UI>
+                    <Type>Modeless</Type>
+                    <Menu>SCCTLM Foto — Phối cảnh</Menu>
+                    <Geometry>
+                        <Size><Height>840</Height><Width>1360</Width></Size>
+                        <MaxSize><Height>2200</Height><Width>3840</Width></MaxSize>
+                        <MinSize><Height>640</Height><Width>960</Width></MinSize>
                     </Geometry>
                     <Icons>
                         <Icon Type="Normal">./icons/icon.png</Icon>

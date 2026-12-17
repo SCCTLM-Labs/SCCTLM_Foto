@@ -46,8 +46,9 @@ function hostInfo(version) {
   };
 }
 
-function attachWebView(webview) {
+function attachWebView(webview, opts) {
   let cachedAssets = null;
+  const onClose = opts && typeof opts.onClose === 'function' ? opts.onClose : null;
 
   async function reply(id, payload) {
     try {
@@ -73,6 +74,16 @@ function attachWebView(webview) {
         await reply(id, { ok: true });
         return;
       }
+      if (type === 'openPerspectiveWindow') {
+        await openPerspectiveModal();
+        await reply(id, { ok: true });
+        return;
+      }
+      if (type === 'closePerspectiveWindow') {
+        if (onClose) onClose();
+        await reply(id, { ok: true });
+        return;
+      }
       if (type === 'run') {
         const result = await dispatcher.run(msg.kind, msg.name, msg.arg);
         await reply(id, { ok: true, result });
@@ -91,6 +102,39 @@ function attachWebView(webview) {
       });
     }
   });
+}
+
+let activePerspectiveDialog = null;
+
+async function openPerspectiveModal() {
+  if (activePerspectiveDialog) return;
+  const dialog = document.createElement('dialog');
+  dialog.style.cssText = 'margin:0;padding:0;width:100%;height:100%;background:#1e1e1e;border:0;overflow:hidden;';
+  const wv = document.createElement('webview');
+  wv.setAttribute('src', './app/perspective.html');
+  wv.setAttribute('width', '100%');
+  wv.setAttribute('height', '100%');
+  wv.style.cssText = 'display:block;width:100%;height:100%;border:0;';
+  dialog.appendChild(wv);
+  document.body.appendChild(dialog);
+  activePerspectiveDialog = dialog;
+
+  attachWebView(wv, {
+    onClose() {
+      try { dialog.close('closed'); } catch (e) { /* already closed */ }
+    }
+  });
+
+  try {
+    await dialog.uxpShowModal({
+      title: 'SCCTLM Foto — Phối cảnh',
+      resize: 'both',
+      size: { width: 1360, height: 840 }
+    });
+  } finally {
+    activePerspectiveDialog = null;
+    try { dialog.remove(); } catch (e) { /* ignore */ }
+  }
 }
 
 entrypoints.setup({

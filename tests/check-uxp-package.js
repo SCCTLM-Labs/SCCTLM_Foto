@@ -51,6 +51,11 @@ assert.equal(typeof shimCtx.cep.fs.readFile, 'function');
 const url = shimCtx.scctlmFotoHost.openCcxRelease();
 assert.match(url, /SCCTLM\/SCCTLM_Foto\/releases\/latest\/download\/SCCTLM-Foto-AppleSilicon\.ccx$/);
 assert.equal(posted[posted.length - 1].type, 'openExternal');
+const csShim = new shimCtx.CSInterface();
+csShim.requestOpenExtension('vn.scctlm.foto.perspective', '');
+assert.equal(posted[posted.length - 1].type, 'openPerspectiveWindow');
+csShim.closeExtension();
+assert.equal(posted[posted.length - 1].type, 'closePerspectiveWindow');
 
 // 5. Phase 3 settings + Dispatcher covers all 12 active ext commands (WM retired)
 const retouchSkinDs = require(path.join(root, 'uxp/ps/retouch-skin-ds.js'));
@@ -82,6 +87,9 @@ assert.deepEqual(dispatcher.PORTED_EXT.slice().sort(), htmlExts, 'all active ext
     assert.ok(fs.existsSync(ccxPath + '.sha256'), '.ccx.sha256 created');
     assert.equal(fs.existsSync(path.join(tmpDist, 'uxp/app/jsx')), false, 'no jsx/ in UXP build');
     assert.equal(fs.existsSync(path.join(tmpDist, 'uxp/app/loader.jsx')), false, 'no loader.jsx in UXP build');
+    assert.equal(fs.existsSync(path.join(tmpDist, 'uxp/app/perspective.html')), true, 'standalone perspective.html in UXP build');
+    assert.equal(fs.existsSync(path.join(tmpDist, 'uxp/app/js/perspective-window.js')), true, 'perspective-window.js in UXP build');
+    assert.equal(fs.existsSync(path.join(tmpDist, 'uxp/app/css/perspective-window.css')), true, 'perspective-window.css in UXP build');
     const stampedManifest = JSON.parse(fs.readFileSync(path.join(tmpDist, 'uxp/manifest.json'), 'utf8'));
     assert.equal(stampedManifest.version, '0.5.0');
     const stampedAppVer = JSON.parse(fs.readFileSync(path.join(tmpDist, 'uxp/app/version.json'), 'utf8'));
