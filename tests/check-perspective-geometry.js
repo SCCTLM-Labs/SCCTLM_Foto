@@ -1,184 +1,164 @@
 // Run: node tests/check-perspective-geometry.js
-// Runs the real js/perspective-geometry.js: vanishing points, axis locks, lenses, drag handles, view mapping and the spec validator.
+// Tests the Adaptive Wide Angle non-linear mesh warp solver:
+// vertical/horizontal/arbitrary/unfixed constraints, rotated angles, multi-constraint stability,
+// forward/inverse mapping consistency, inscribed crop, and spec validation.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
 const window = {};
-const context = vm.createContext({ window });
+const context = vm.createContext({ window, Math, Number, Array, Object, Float64Array, Uint8Array, Int32Array, isFinite, JSON });
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/app/js/perspective-geometry.js'), 'utf8'), context);
 const P = window.scctlmFotoPerspective;
-const plain = (value) => JSON.parse(JSON.stringify(value));
-const near = (a, b, eps, msg) => assert.ok(Math.abs(a - b) <= eps, (msg || 'near') + ': ' + a + ' vs ' + b);
-const W = 3000, H = 2000;
 
-// Intersection of the two box edges that run to a vanishing point must be that point
-function onLine(p, a, b) { return Math.abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / Math.hypot(b[0] - a[0], b[1] - a[1]); }
+function sampleMappedLine(mesh, line, count = 11) {
+    const pts = [];
+    for (let i = 0; i < count; i += 1) {
+        const uv = P.evalConstraintCurve(line.p0, line.mid, line.p1, i / (count - 1));
+        pts.push(P.mapForward(mesh, uv[0], uv[1]));
+    }
+    return pts;
+}
 
-// 1. defaults for the three presets all have the same output shape
-for (const kind of [1, 2, 3]) {
-    const state = P.defaults(W, H, kind);
-    const out = P.build(state);
-    assert.equal(out.kind, kind);
-    assert.equal(out.vanishing.length, kind, 'vanishing points for kind ' + kind);
-    assert.ok(out.lines.length > 10, 'lines for kind ' + kind);
-    for (const line of out.lines) {
-        assert.ok(P.GROUPS.includes(line.group), 'known group');
-        assert.ok(line.points.length >= 2 && line.points.length <= P.MAX_LINE_POINTS);
-        for (const p of line.points) {
-            assert.ok(Number.isFinite(p[0]) && Number.isFinite(p[1]));
-            assert.ok(p[0] >= -P.CLIP_MARGIN - 1 && p[0] <= W + P.CLIP_MARGIN + 1 && p[1] >= -P.CLIP_MARGIN - 1 && p[1] <= H + P.CLIP_MARGIN + 1, 'inside canvas');
+function collinearityResidual(pts) {
+    const a = pts[0];
+    const b = pts[pts.length - 1];
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy);
+    assert.ok(len > 1e-4, 'line must not collapse');
+    const nx = -dy / len;
+    const ny = dx / len;
+    return Math.max(...pts.map((p) => Math.abs((p[0] - a[0]) * nx + (p[1] - a[1]) * ny)));
+}
+
+function checkNoNaNAndNoFlip(mesh, label) {
+    for (let i = 0; i < mesh.dstU.length; i += 1) {
+        assert.ok(Number.isFinite(mesh.dstU[i]) && Number.isFinite(mesh.dstV[i]), `${label}: finite vertex ${i}`);
+    }
+    let flipped = 0;
+    for (let r = 0; r < mesh.rows; r += 1) {
+        for (let c = 0; c < mesh.cols; c += 1) {
+            const i00 = r * mesh.nx + c;
+            const i10 = i00 + 1;
+            const i01 = i00 + mesh.nx;
+            const i11 = i01 + 1;
+            const a1 = (mesh.dstX[i10] - mesh.dstX[i00]) * (mesh.dstY[i11] - mesh.dstY[i00]) -
+                       (mesh.dstY[i10] - mesh.dstY[i00]) * (mesh.dstX[i11] - mesh.dstX[i00]);
+            const a2 = (mesh.dstX[i11] - mesh.dstX[i00]) * (mesh.dstY[i01] - mesh.dstY[i00]) -
+                       (mesh.dstY[i11] - mesh.dstY[i00]) * (mesh.dstX[i01] - mesh.dstX[i00]);
+            if (a1 <= 0 || a2 <= 0) flipped += 1;
         }
     }
-    const groups = new Set(out.lines.map((l) => l.group));
-    for (const g of ['box', 'horizon', 'vp1', 'vp2', 'vp3']) assert.ok(groups.has(g), 'group ' + g + ' for kind ' + kind);
-    assert.equal(P.spec.test(JSON.stringify(P.makeSpec(state, { color: '#ff8800', opacity: 60 }))), true, 'spec valid for kind ' + kind);
+    assert.equal(flipped, 0, `${label}: zero flipped triangles`);
 }
 
-// 2. two-point: the box edges toward VL meet at VL (top edge and bottom edge are collinear with VL)
+// 1. Vertical constraint straightens a tilted/curved edge to strictly vertical
 {
-    const s = P.defaults(W, H, 2), k = P.corners(s);
-    assert.ok(onLine(s.VL, s.T, k.TL) < 1e-6 && onLine(s.VL, s.B, k.BL) < 1e-6, 'left edges meet at VL');
-    assert.ok(onLine(s.VR, s.T, k.TR) < 1e-6 && onLine(s.VR, s.B, k.BR) < 1e-6, 'right edges meet at VR');
-    // far vertical edges are parallel to the front edge in two-point mode
-    const front = [s.B[0] - s.T[0], s.B[1] - s.T[1]], far = [k.BL[0] - k.TL[0], k.BL[1] - k.TL[1]];
-    near(front[0] * far[1] - front[1] * far[0], 0, 1e-6, 'parallel verticals');
-    assert.ok(k.TBack && k.BBack, 'back corners exist');
+    const line = { id: 'v1', p0: [0.24, 0.12], mid: [0.19, 0.50], p1: [0.30, 0.88], mode: 'vertical' };
+    const st = P.createState(3000, 2000, { mode: 'panorama', curvature: 40, scale: 100, constraints: [line] });
+    const mesh = P.solveMesh(st);
+    checkNoNaNAndNoFlip(mesh, 'vertical');
+    const pts = sampleMappedLine(mesh, line);
+    const xSpread = Math.max(...pts.map((p) => p[0])) - Math.min(...pts.map((p) => p[0]));
+    assert.ok(xSpread < 1e-3, `vertical line x-spread must be near 0, got ${xSpread}`);
 }
 
-// 3. three-point: far vertical edges run to VZ, B stays on the line T -> VZ
+// 2. Horizontal constraint straightens a bowed edge to strictly horizontal
 {
-    const s = P.defaults(W, H, 3), k = P.corners(s);
-    assert.ok(onLine(s.VZ, s.T, s.B) < 1e-6, 'B on T-VZ');
-    assert.ok(onLine(s.VZ, k.TL, k.BL) < 1e-6, 'left far vertical runs to VZ');
-    const moved = P.dragHandle(s, 'VZ', [W * 0.8, H * 3]);
-    assert.ok(onLine(moved.VZ, moved.T, moved.B) < 1e-6, 'B follows VZ');
-    const lower = P.dragHandle(s, 'B', [W * 0.55, H * 0.9]);
-    assert.ok(onLine(lower.VZ, lower.T, lower.B) < 1e-6, 'VZ follows B');
+    const line = { id: 'h1', p0: [0.12, 0.25], mid: [0.50, 0.16], p1: [0.88, 0.28], mode: 'horizontal' };
+    const st = P.createState(3000, 2000, { mode: 'panorama', curvature: 45, scale: 100, constraints: [line] });
+    const mesh = P.solveMesh(st);
+    checkNoNaNAndNoFlip(mesh, 'horizontal');
+    const pts = sampleMappedLine(mesh, line);
+    const ySpread = Math.max(...pts.map((p) => p[1])) - Math.min(...pts.map((p) => p[1]));
+    assert.ok(ySpread < 1e-3, `horizontal line y-spread must be near 0, got ${ySpread}`);
 }
 
-// 4. axis locks
+// 3. Arbitrary curved constraint straightens along its natural diagonal without forcing vertical/horizontal
 {
-    let s = P.defaults(W, H, 2);
-    s = P.setKind(P.dragHandle(Object.assign(plain(s), { axis: 'horizontal' }), 'VL', [-W * 0.4, H * 0.55]), 2);
-    assert.equal(s.VL[1], s.VR[1], 'horizontal lock: both VPs share y');
-    const s2 = P.dragHandle(s, 'VR', [W * 1.2, H * 0.2]);
-    assert.equal(s2.VL[1], 0.2 * H, 'moved VP wins');
-    let v = Object.assign(plain(P.defaults(W, H, 2)), { axis: 'vertical' });
-    v = P.dragHandle(v, 'B', [W * 0.6, H * 0.7]);
-    assert.equal(v.T[0], v.B[0], 'vertical lock: front edge is vertical');
-    assert.equal(v.T[0], W * 0.6, 'moved handle wins');
-    const free = P.dragHandle(P.defaults(W, H, 2), 'B', [W * 0.6, H * 0.7]);
-    assert.notEqual(free.T[0], free.B[0], 'free axis allows a tilted edge');
+    const line = { id: 'a1', p0: [0.20, 0.72], mid: [0.52, 0.54], p1: [0.82, 0.42], mode: 'arbitrary' };
+    const st = P.createState(3000, 2000, { mode: 'fisheye', curvature: 50, scale: 100, constraints: [line] });
+    const mesh = P.solveMesh(st);
+    checkNoNaNAndNoFlip(mesh, 'arbitrary');
+    const pts = sampleMappedLine(mesh, line);
+    const dev = collinearityResidual(pts);
+    assert.ok(dev < 1e-3, `arbitrary line must straighten cleanly, got residual ${dev}`);
+    const dx = Math.abs(pts[pts.length - 1][0] - pts[0][0]);
+    const dy = Math.abs(pts[pts.length - 1][1] - pts[0][1]);
+    assert.ok(dx > 0.1 && dy > 0.05, 'arbitrary line preserves diagonal orientation');
 }
 
-// 5. nearly parallel edges / extreme drags never give NaN or Infinity
+// 4. Explicit rotation angle on arbitrary line aligns to target angle
 {
-    let s = P.defaults(W, H, 2);
-    s = P.dragHandle(s, 'VL', [-1e12, 1e12]);
-    s = P.dragHandle(s, 'VR', [1e12, -1e12]);
-    for (const key of ['T', 'B', 'VL', 'VR', 'VZ']) assert.ok(s[key].every(Number.isFinite), key + ' finite');
-    assert.ok(Math.abs(s.VL[0]) <= 3 * W + 2.5 * W + 1, 'VL clamped');
-    const out = P.build(s);
-    assert.ok(out.lines.every((l) => l.points.every((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]))));
-    assert.deepEqual(plain(P.dragHandle(s, 'T', [NaN, 5])), plain(s), 'NaN drag ignored');
+    const targetAngle = Math.PI / 6; // 30 deg
+    const line = { id: 'r1', p0: [0.25, 0.30], mid: [0.50, 0.45], p1: [0.75, 0.60], mode: 'arbitrary', angle: targetAngle };
+    const st = P.createState(2000, 2000, { mode: 'perspective', curvature: 0, scale: 100, constraints: [line] });
+    const mesh = P.solveMesh(st);
+    const pts = sampleMappedLine(mesh, line);
+    const actual = Math.atan2(pts[pts.length - 1][1] - pts[0][1], pts[pts.length - 1][0] - pts[0][0]);
+    assert.ok(Math.abs(actual - targetAngle) < 0.02, `rotated line angle ${actual} ≈ ${targetAngle}`);
 }
 
-// 6. lenses: straight lines have two points, curved lines have more; handles round-trip through the distortion
+// 5. Unfixed constraint does not alter the mesh relative to zero constraints
 {
-    const base = P.defaults(W, H, 2);
-    const straight = P.build(base);
-    assert.ok(straight.lines.every((l) => l.points.length === 2), 'straight lens keeps two-point lines');
-    for (const lens of ['wide', 'fisheye']) {
-        const s = Object.assign(plain(base), { lens });
-        const out = P.build(s);
-        assert.ok(out.lines.some((l) => l.points.length > 8), lens + ' bends lines');
-        assert.ok(out.lines.length >= straight.lines.length - 4, lens + ' still covers the canvas');
-        for (const p of [[100, 200], [W - 50, H - 70], [W / 2, H / 2], [-400, 900]]) {
-            const back = P.undistort(s, P.distort(s, p));
-            near(back[0], p[0], 1e-6, lens + ' x');
-            near(back[1], p[1], 1e-6, lens + ' y');
+    const base = P.solveMesh(P.createState(2400, 1600, { mode: 'panorama', curvature: 30, scale: 100, constraints: [] }));
+    const withUnfixed = P.solveMesh(P.createState(2400, 1600, {
+        mode: 'panorama', curvature: 30, scale: 100,
+        constraints: [{ id: 'u1', p0: [0.1, 0.1], mid: [0.3, 0.5], p1: [0.2, 0.9], mode: 'unfixed' }]
+    }));
+    for (let i = 0; i < base.dstU.length; i += 1) {
+        assert.ok(Math.abs(base.dstU[i] - withUnfixed.dstU[i]) < 1e-12);
+        assert.ok(Math.abs(base.dstV[i] - withUnfixed.dstV[i]) < 1e-12);
+    }
+}
+
+// 6. Multiple simultaneous Vertical + Horizontal + Arbitrary constraints solve smoothly without NaN or folding
+{
+    const constraints = [
+        { id: 'v1', p0: [0.16, 0.10], mid: [0.14, 0.50], p1: [0.20, 0.90], mode: 'vertical' },
+        { id: 'v2', p0: [0.84, 0.10], mid: [0.86, 0.50], p1: [0.80, 0.90], mode: 'vertical' },
+        { id: 'h1', p0: [0.18, 0.18], mid: [0.50, 0.13], p1: [0.82, 0.20], mode: 'horizontal' },
+        { id: 'h2', p0: [0.18, 0.82], mid: [0.50, 0.87], p1: [0.82, 0.80], mode: 'horizontal' },
+        { id: 'a1', p0: [0.30, 0.40], mid: [0.50, 0.35], p1: [0.70, 0.55], mode: 'arbitrary' }
+    ];
+    const st = P.createState(4000, 2667, { mode: 'panorama', curvature: 45, scale: 95, constraints });
+    const mesh = P.solveMesh(st);
+    checkNoNaNAndNoFlip(mesh, 'multi-constraint');
+    for (const c of constraints) {
+        const pts = sampleMappedLine(mesh, c);
+        if (c.mode === 'vertical') {
+            assert.ok(Math.max(...pts.map((p) => p[0])) - Math.min(...pts.map((p) => p[0])) < 5e-3, `${c.id} vertical`);
+        } else if (c.mode === 'horizontal') {
+            assert.ok(Math.max(...pts.map((p) => p[1])) - Math.min(...pts.map((p) => p[1])) < 5e-3, `${c.id} horizontal`);
+        } else {
+            assert.ok(collinearityResidual(pts) < 5e-3, `${c.id} arbitrary`);
         }
     }
-    const fish = Object.assign(plain(base), { lens: 'fisheye' });
-    const centre = P.distort(fish, [W / 2, H / 2]);
-    near(centre[0], W / 2, 1e-9);
-    const corner = P.distort(fish, [W, H]);
-    assert.ok(Math.hypot(corner[0] - W / 2, corner[1] - H / 2) < Math.hypot(W / 2, H / 2), 'fisheye pulls the corner inward');
-}
 
-// 7. density, caps and the spec size stay bounded in the worst case
-{
-    for (const kind of [1, 2, 3]) {
-        const s = Object.assign(plain(P.defaults(W, H, kind)), { lens: 'fisheye', density: 60 });
-        const spec = P.makeSpec(s, {});
-        const points = spec.lines.reduce((n, l) => n + l.points.length, 0);
-        assert.ok(spec.lines.length <= P.MAX_LINES, 'lines <= cap for kind ' + kind + ': ' + spec.lines.length);
-        assert.ok(points <= P.MAX_TOTAL_POINTS, 'points <= cap for kind ' + kind + ': ' + points);
-        assert.equal(P.spec.test(JSON.stringify(spec)), true);
+    // 7. Forward/inverse mapping consistency across interior sample points
+    for (const [u, v] of [[0.2, 0.2], [0.5, 0.5], [0.75, 0.35], [0.35, 0.8]]) {
+        const fwd = P.mapForward(mesh, u, v);
+        const inv = P.mapInverse(mesh, fwd[0], fwd[1]);
+        assert.ok(inv, `inverse exists for (${u}, ${v})`);
+        assert.ok(Math.hypot(inv[0] - u, inv[1] - v) < 5e-3, `round-trip error small at (${u}, ${v}): ${inv}`);
     }
-    const sparse = P.build(Object.assign(plain(P.defaults(W, H, 2)), { density: 4 }));
-    const dense = P.build(Object.assign(plain(P.defaults(W, H, 2)), { density: 30 }));
-    assert.ok(dense.lines.length > sparse.lines.length, 'density adds lines');
-    assert.equal(P.constrain(Object.assign(plain(P.defaults(W, H, 2)), { density: 9999 }), 'T').density, P.DENSITY.max, 'density clamped');
+
+    // 8. Inscribed crop returns valid rectangle strictly within canvas
+    const crop = P.computeInscribedCrop(mesh);
+    assert.ok(crop.left >= 0 && crop.top >= 0 && crop.right <= 4000 && crop.bottom <= 2667);
+    assert.ok(crop.right - crop.left > 1000 && crop.bottom - crop.top > 800, 'inscribed crop keeps main image area');
 }
 
-// 8. depth handles slide along the box edges
-{
-    const s = P.defaults(W, H, 2);
-    const next = P.dragHandle(s, 'DL', [s.VL[0] * 0.5 + s.T[0] * 0.5 + 40, s.VL[1] * 0.5 + s.T[1] * 0.5 + 10]);
-    assert.ok(next.dl > 0.05 && next.dl < 0.95 && next.dl !== s.dl, 'depth changes');
-    assert.equal(P.dragHandle(s, 'DL', [-1e9, 0]).dl, 0.95, 'depth clamps');
-    assert.equal(P.handles(P.defaults(W, H, 1)).map((h) => h.id).join(), 'T,B,VL,DL');
-    assert.equal(P.handles(P.defaults(W, H, 3)).map((h) => h.id).join(), 'T,B,VL,VR,VZ,DL,DR');
-}
+// 9. Modes & spec validator
+assert.equal(P.resolveMode('auto', 4000, 1500), 'panorama');
+assert.equal(P.resolveMode('auto', 3000, 2000), 'perspective');
+assert.equal(P.spec.test({ v: 2, width: 3000, height: 2000, filePath: 'C:/tmp/a.png', borderAction: 'contentAware' }), true);
+assert.equal(P.spec.test({ v: 2, width: 3000, height: 2000, filePath: '', pngBase64: 'AAAA', borderAction: 'genFillSelect' }), true);
+assert.equal(P.spec.test({ action: 'border', borderAction: 'autoCrop' }), true);
+assert.equal(P.spec.test({ action: 'border', borderAction: 'none' }), false);
+assert.equal(P.spec.test({ v: 1, width: 3000, height: 2000, filePath: 'a.png' }), false);
+assert.equal(P.spec.test({ v: 2, width: -1, height: 2000, filePath: 'a.png' }), false);
 
-// 9. kind switching
-{
-    const two = P.defaults(W, H, 2);
-    const three = P.setKind(two, 3);
-    assert.equal(three.kind, 3);
-    assert.deepEqual(plain(three.T), plain(two.T), 'T kept from 2 to 3');
-    assert.equal(P.setKind(three, 2).kind, 2);
-    assert.equal(P.setKind(two, 1).kind, 1);
-    assert.equal(P.setKind(two, 2), two, 'same kind is a no-op');
-}
-
-// 10. view mapping round-trips
-{
-    const view = P.makeView(W, H, 280, 200, 0.35);
-    for (const p of [[0, 0], [W, H], [W / 2, 123], [-700, 2500]]) {
-        const back = view.toModel(view.toView(p));
-        near(back[0], p[0], 1e-6); near(back[1], p[1], 1e-6);
-    }
-    const a = view.toView([0, 0]), b = view.toView([W, H]);
-    near((b[0] - a[0]) / (b[1] - a[1]), W / H, 1e-9, 'aspect kept');
-    assert.ok(a[0] > 0 && b[0] < 280 && a[1] > 0 && b[1] < 200, 'canvas sits inside the viewport');
-}
-
-// 11. spec validator rejects bad data
-{
-    const good = P.makeSpec(P.defaults(W, H, 2), { color: '#112233', opacity: 50 });
-    const ok = (mut) => { const s = plain(good); mut(s); return P.spec.test(JSON.stringify(s)); };
-    assert.equal(ok(() => {}), true);
-    assert.equal(ok((s) => { s.opacity = 0; }), false);
-    assert.equal(ok((s) => { s.opacity = 101; }), false);
-    assert.equal(ok((s) => { s.opacity = 55.5; }), false);
-    assert.equal(ok((s) => { s.color = 'red'; }), false);
-    assert.equal(ok((s) => { s.color = '#12345'; }), false);
-    assert.equal(ok((s) => { s.lines[0].group = 'evil'; }), false);
-    assert.equal(ok((s) => { s.lines[0].points[0] = [null, 3]; }), false);
-    assert.equal(ok((s) => { s.lines[0].points[0] = [W * 9, 3]; }), false);
-    assert.equal(ok((s) => { s.lines[0].points = [[1, 1]]; }), false);
-    assert.equal(ok((s) => { s.lines = []; }), false);
-    assert.equal(ok((s) => { s.thickness = 0; }), false);
-    assert.equal(ok((s) => { s.width = 0; }), false);
-    assert.equal(ok((s) => { s.v = 2; }), false);
-    assert.equal(ok((s) => { s.lines = new Array(P.MAX_LINES + 1).fill(s.lines[0]); }), false);
-    assert.equal(P.spec.test('not json'), false);
-    assert.equal(P.spec.test(null), false);
-    assert.equal(P.spec.test('{"v":1'), false);
-}
-
-console.log('PASS: perspective geometry (presets, vanishing points, axis locks, lenses, handles, view, spec)');
+console.log('PASS: perspective AWA solver (vertical, horizontal, arbitrary, rotation, multi-constraint, inverse, crop, spec)');

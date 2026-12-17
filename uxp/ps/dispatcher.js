@@ -11,6 +11,7 @@ const retouchClean = require('./retouch-clean.js');
 const retouchSkinDs = require('./retouch-skin-ds.js');
 const retouchLegacy = require('./retouch-legacy.js');
 const batchRunner = require('./batch-runner.js');
+const perspective = require('./perspective.js');
 
 const TRACKED_EXT = /^(DS|WT|RE|DB|LS|BTNPFSD2|TC|SH)$/;
 
@@ -67,7 +68,7 @@ async function run(kind, name, arg) {
     } else if (kind === 'shortcut') {
       return 'SCCTLM_ERROR#0: Phím tắt Action tự động chưa khả dụng trong sandbox UXP; bạn có thể gán phím trong Photoshop > Edit > Keyboard Shortcuts.';
     } else if (kind === 'persp') {
-      return 'SCCTLM_ERROR#0: Tab Phối cảnh đang ở trạng thái Beta.';
+      res = await perspective.run(name);
     } else {
       return 'SCCTLM_ERROR#0: Missing command: ' + kind;
     }
@@ -100,6 +101,9 @@ async function query(expr) {
   if (code.includes('_ext_WMDRAW.remove()')) return await watermarkExif.removeExisting();
   if (code.includes('_ext_RIMCOLOR.available()')) return '1';
   if (code.includes('_ext_RIMCOLOR.getOpacity()')) return '100';
+  if (code.includes('_ext_PERSPECTIVE.info()')) return perspective.info();
+  if ((m = /_ext_PERSPECTIVE\.thumbnail\((\d+)\)/.exec(code))) return await perspective.thumbnail(Number(m[1]));
+  if (code.includes('_ext_PERSPECTIVE.exportFull()')) return await perspective.exportFull();
   if (code.includes('scctlmFotoReady')) {
     return JSON.stringify({ ready: true, runtime: 'UXP', errors: [], loadMs: 0 });
   }

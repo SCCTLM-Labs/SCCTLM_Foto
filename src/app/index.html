@@ -352,61 +352,86 @@
 		</section>
 	</div>
 	<div class="tab-pane" role="tabpanel" data-tab="perspective" hidden>
-		<div class="persp is-beta">
-			<div class="persp-beta-veil" role="status" aria-live="polite">
-				<div class="persp-beta-card">
-					<span class="persp-beta-badge">BETA</span>
-					<strong>Lưới phối cảnh</strong>
-					<p>Tính năng đang hoàn thiện, sẽ sớm mở khóa trong bản cập nhật tới.</p>
+		<div class="persp">
+			<div class="persp-head">
+				<div class="persp-doc" role="status"></div>
+				<div class="persp-head-actions">
+					<button type="button" class="persp-icon-btn persp-refresh" title="Chụp lại ảnh đang mở từ Photoshop" aria-label="Làm mới ảnh xem trước"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.4h-2.4"/></svg></button>
+					<button type="button" class="persp-icon-btn persp-expand" aria-pressed="false" title="Mở rộng khung vẽ để kẻ đường chính xác hơn" aria-label="Mở rộng khung vẽ"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg></button>
+					<button type="button" class="persp-icon-btn persp-reset" title="Xoá mọi đường ràng buộc và đặt lại thông số" aria-label="Đặt lại phối cảnh"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6 4.5V3h4v1.5M5 4.5l.6 8.5h4.8l.6-8.5"/></svg></button>
 				</div>
 			</div>
-			<div class="persp-beta-body" inert aria-hidden="true">
-			<div class="persp-stage"><canvas class="persp-canvas" tabindex="-1" role="application" aria-label="Xem trước lưới phối cảnh. Space đổi điểm đang chọn, phím mũi tên dịch điểm, giữ Shift để dịch nhanh."></canvas></div>
-			<div class="persp-doc" role="status"></div>
-			<div class="persp-bar">
-				<label class="persp-switch"><span>Nền ảnh</span><input class="persp-show-image" type="checkbox" checked><i aria-hidden="true"></i></label>
-				<button class="persp-refresh" title="Chụp lại ảnh đang mở làm nền xem trước" aria-label="Làm mới nền ảnh"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.4h-2.4"/></svg></button>
+
+			<div class="persp-stage">
+				<canvas class="persp-canvas" tabindex="0" role="application" aria-label="Khung nắn phối cảnh góc rộng. Kéo để vẽ đường ràng buộc, chuột phải để đổi chế độ, Delete để xoá đường đang chọn."></canvas>
+				<div class="persp-loupe-wrap" aria-hidden="true">
+					<div class="persp-loupe-head"><span>Chi tiết</span><span>4×</span></div>
+					<canvas class="persp-loupe" width="96" height="96"></canvas>
+				</div>
+				<div class="persp-ctx-menu" role="menu" hidden>
+					<button type="button" class="persp-ctx-item" role="menuitem" data-line-mode="vertical"><i class="persp-dot is-vertical"></i><span>Dọc (Vertical)</span></button>
+					<button type="button" class="persp-ctx-item" role="menuitem" data-line-mode="horizontal"><i class="persp-dot is-horizontal"></i><span>Ngang (Horizontal)</span></button>
+					<button type="button" class="persp-ctx-item" role="menuitem" data-line-mode="arbitrary"><i class="persp-dot is-arbitrary"></i><span>Tự do (Arbitrary)</span></button>
+					<button type="button" class="persp-ctx-item" role="menuitem" data-line-mode="unfixed"><i class="persp-dot is-unfixed"></i><span>Bỏ khoá (Unfixed)</span></button>
+					<div class="persp-ctx-sep" role="separator"></div>
+					<button type="button" class="persp-ctx-item is-danger" role="menuitem" data-line-action="delete"><span>Xoá đường này</span><kbd>Del</kbd></button>
+				</div>
 			</div>
-			<section class="group persp-group" aria-label="Dựng hộp">
-				<div class="section-title" role="button" tabindex="0" aria-expanded="true"><svg class="section-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>Dựng hộp</div>
-				<div class="persp-label">Mẫu</div>
-				<div class="persp-segment" role="group" aria-label="Mẫu" data-key="preset">
-					<button class="persp-opt" data-value="1" aria-pressed="false" title="Mặt trước nhìn thẳng, một điểm tụ"><svg class="seg-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="1.5" fill="currentColor" stroke="none"/><path d="M3 19 12 7l9 12"/><path d="M12 7v12"/></svg><span>1 điểm tụ</span></button>
-					<button class="persp-opt" data-value="2" aria-pressed="false" title="Nhìn chéo góc, hai điểm tụ"><svg class="seg-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="1.5" fill="currentColor" stroke="none"/><path d="M4 12 12 6l8 6-8 6Z"/><path d="M12 6v12"/></svg><span>2 điểm tụ</span></button>
-					<button class="persp-opt" data-value="3" aria-pressed="false" title="Nhìn từ trên hoặc dưới, ba điểm tụ"><svg class="seg-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="7" r="1.5" fill="currentColor" stroke="none"/><circle cx="20" cy="7" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="20" r="1.5" fill="currentColor" stroke="none"/><path d="M4 7 12 4l8 3-8 13Z"/><path d="M12 4v16"/></svg><span>3 điểm tụ</span></button>
+
+			<div class="persp-linebar" role="toolbar" aria-label="Chế độ đường ràng buộc">
+				<div class="persp-line-modes" role="group" aria-label="Loại đường">
+					<button type="button" class="persp-mode-chip is-active" data-line-mode="auto" aria-pressed="true" title="Tự nhận diện Dọc / Ngang / Tự do khi vẽ (giữ Shift để khoá trục)">Auto</button>
+					<button type="button" class="persp-mode-chip" data-line-mode="vertical" aria-pressed="false" title="Nắn thẳng đứng (Vertical)"><i class="persp-dot is-vertical"></i>Dọc</button>
+					<button type="button" class="persp-mode-chip" data-line-mode="horizontal" aria-pressed="false" title="Nắn nằm ngang (Horizontal)"><i class="persp-dot is-horizontal"></i>Ngang</button>
+					<button type="button" class="persp-mode-chip" data-line-mode="arbitrary" aria-pressed="false" title="Duỗi thẳng theo góc tự nhiên (Arbitrary)"><i class="persp-dot is-arbitrary"></i>Tự do</button>
+					<button type="button" class="persp-mode-chip" data-line-mode="unfixed" aria-pressed="false" title="Bỏ khoá đường đang chọn (Unfixed)"><i class="persp-dot is-unfixed"></i>Mở</button>
 				</div>
-				<div class="persp-label">Cạnh trục</div>
-				<div class="persp-segment" role="group" aria-label="Cạnh trục" data-key="axis">
-					<button class="persp-opt" data-value="free" aria-pressed="false" title="Không khoá">Tự do</button>
-					<button class="persp-opt" data-value="horizontal" aria-pressed="false" title="Đường chân trời nằm ngang">Ngang 0°</button>
-					<button class="persp-opt" data-value="vertical" aria-pressed="false" title="Cạnh đứng của hộp thẳng đứng">Dọc 90°</button>
+				<div class="persp-line-meta">
+					<span class="persp-count">0 đường</span>
+					<button type="button" class="persp-del-line" disabled title="Xoá đường ràng buộc đang chọn (Delete)" aria-label="Xoá đường đang chọn">Xoá</button>
 				</div>
-				<div class="persp-label">Ống kính</div>
-				<div class="persp-segment" role="group" aria-label="Ống kính" data-key="lens">
-					<button class="persp-opt" data-value="straight" aria-pressed="false" title="Đường thẳng"><svg class="seg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16"/><path d="M4 16h16"/></svg><span>Thẳng</span></button>
-					<button class="persp-opt" data-value="wide" aria-pressed="false" title="Đường cong nhẹ"><svg class="seg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9q8-3 16 0"/><path d="M4 15q8 3 16 0"/></svg><span>Góc rộng</span></button>
-					<button class="persp-opt" data-value="fisheye" aria-pressed="false" title="Đường cong mạnh"><svg class="seg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10q8-7 16 0"/><path d="M4 14q8 7 16 0"/></svg><span>Mắt cá</span></button>
+			</div>
+
+			<div class="persp-toggles" role="group" aria-label="Hiển thị xem trước">
+				<label class="persp-chk" title="Bật/tắt xem trước kết quả sau khi nắn"><input type="checkbox" class="persp-toggle-preview" checked><span>Xem trước</span></label>
+				<label class="persp-chk" title="Hiện các đường ràng buộc"><input type="checkbox" class="persp-toggle-constraints" checked><span>Ràng buộc</span></label>
+				<label class="persp-chk" title="Hiện lưới biến dạng (Show Mesh)"><input type="checkbox" class="persp-toggle-mesh"><span>Hiện lưới</span></label>
+			</div>
+
+			<section class="group persp-group" aria-label="Hiệu chỉnh góc rộng">
+				<div class="section-title" role="button" tabindex="0" aria-expanded="true"><svg class="section-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>Hiệu chỉnh (Adaptive Wide Angle)</div>
+				<div class="persp-label">Chế độ chiếu</div>
+				<div class="persp-segment" role="group" aria-label="Chế độ chiếu" data-key="mode">
+					<button type="button" class="persp-opt is-active" data-value="panorama" aria-pressed="true" title="Khử cong góc rộng kiểu Panorama (mặc định)"><svg class="seg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7q9 3 18 0v10q-9-3-18 0Z"/></svg><span>Panorama</span></button>
+					<button type="button" class="persp-opt" data-value="perspective" aria-pressed="false" title="Khử méo phối cảnh góc rộng (Perspective)"><svg class="seg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14l2 12H3Z"/></svg><span>Phối cảnh</span></button>
+					<button type="button" class="persp-opt" data-value="fisheye" aria-pressed="false" title="Khử cong ống kính mắt cá (Fisheye)"><svg class="seg-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4.5 9.5q7.5 3 15 0M4.5 14.5q7.5-3 15 0"/></svg><span>Mắt cá</span></button>
+					<button type="button" class="persp-opt" data-value="auto" aria-pressed="false" title="Tự chọn theo tỉ lệ ảnh"><svg class="seg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6.5 6.5l2 2M15.5 15.5l2 2M17.5 6.5l-2 2M8.5 15.5l-2 2"/></svg><span>Auto</span></button>
 				</div>
-				<div class="persp-label">Cạnh đứng</div>
-				<div class="persp-segment" role="group" aria-label="Cạnh đứng" data-key="vertical">
-					<button class="persp-opt" data-value="2" aria-pressed="false" title="Cạnh đứng song song">2 điểm</button>
-					<button class="persp-opt" data-value="3" aria-pressed="false" title="Cạnh đứng hội tụ về điểm tụ thứ ba">3 điểm</button>
+				<div class="slider-row"><svg class="slider-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><span class="slider-label">Tỉ lệ</span><input type="range" class="persp-scale" min="50" max="150" value="100" aria-label="Tỉ lệ phóng ảnh"><output class="persp-scale-value">100%</output></div>
+				<div class="slider-row"><svg class="slider-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9q8-5 16 0M4 15q8 5 16 0"/></svg><span class="slider-label">Độ cong</span><input type="range" class="persp-curvature" min="0" max="100" value="35" aria-label="Độ cong ống kính"><output class="persp-curvature-value">35</output></div>
+			</section>
+
+			<section class="group persp-group" aria-label="Xử lý viền trong suốt">
+				<div class="section-title" role="button" tabindex="0" aria-expanded="true"><svg class="section-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>Viền trong suốt sau khi áp</div>
+				<div class="persp-border-grid" role="group" aria-label="Tự động xử lý viền khi bấm Áp dụng" data-key="border">
+					<button type="button" class="persp-border-opt is-active" data-value="none" aria-pressed="true" title="Giữ nguyên góc trong suốt trên layer mới">Giữ viền</button>
+					<button type="button" class="persp-border-opt" data-value="contentAware" aria-pressed="false" title="Tự chọn viền trong suốt, nới 3px và chạy Content-Aware Fill">Content-Aware</button>
+					<button type="button" class="persp-border-opt" data-value="genFillSelect" aria-pressed="false" title="Tự chọn viền trong suốt + nới 3px sẵn sàng cho Generative Fill (PS 25+)">Chọn Gen Fill</button>
+					<button type="button" class="persp-border-opt" data-value="autoCrop" aria-pressed="false" title="Tự cắt khung chữ nhật nội tiếp lớn nhất không dính viền trong suốt">Auto-Crop</button>
+				</div>
+				<div class="persp-quick-row">
+					<span class="persp-quick-label">Chạy nhanh trên layer hiện tại:</span>
+					<div class="persp-quick-btns">
+						<button type="button" class="persp-quick-btn" data-quick-border="contentAware" title="Lấp viền trong suốt bằng Content-Aware Fill">Lấp viền</button>
+						<button type="button" class="persp-quick-btn" data-quick-border="genFillSelect" title="Chọn viền trong suốt (+3px) để bấm Generative Fill">Chọn Gen Fill</button>
+						<button type="button" class="persp-quick-btn" data-quick-border="autoCrop" title="Cắt gọn nội tiếp bỏ viền trong suốt">Auto-Crop</button>
+					</div>
 				</div>
 			</section>
-			<section class="group persp-group" aria-label="Lưới">
-				<div class="section-title" role="button" tabindex="0" aria-expanded="true"><svg class="section-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>Lưới</div>
-				<div class="slider-row"><svg class="slider-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M10 4v16M16 4v16M22 4v16M2 8h20M2 16h20"/></svg><span class="slider-label">Mật độ</span><input type="range" class="persp-density" min="4" max="60" value="18" aria-label="Mật độ lưới"><output class="persp-density-value">18</output></div>
-				<div class="slider-row"><svg class="slider-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg><span class="slider-label">Độ mờ</span><input type="range" class="persp-opacity" min="1" max="100" value="70" aria-label="Độ mờ của lưới"><output class="persp-opacity-value">70%</output></div>
-				<div class="persp-color">
-					<span>Màu lưới</span>
-					<label class="persp-pill" style="background:#00c8ff;color:#1a1a1a" title="Chọn màu lưới phối cảnh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.5-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.7 1.7-1.7H16c3.1 0 6-2.5 6-5.5C22 6 17.5 2 12 2z"/></svg><input class="persp-color-input" type="color" value="#00c8ff" aria-label="Màu lưới"></label>
-					<input class="persp-color-hex" type="text" value="#00C8FF" maxlength="7" spellcheck="false" aria-label="Mã màu hex của lưới">
-				</div>
-			</section>
+
 			<div class="persp-footer">
-				<button class="persp-create"><svg class="lu bf-act" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><g class="bf-draw"><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></g></svg><span class="bf-label">Tạo lưới</span></button>
-				<p class="persp-note">RGB · Đơn vị px · Hoàn tác một bước</p>
-			</div>
+				<button type="button" class="persp-create"><svg class="lu bf-act" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span class="bf-label">Áp dụng (OK)</span></button>
+				<p class="persp-note">Layer mới không phá huỷ · Kéo điểm giữa để ôm cạnh cong · Chuột phải đổi chế độ</p>
 			</div>
 		</div>
 	</div>

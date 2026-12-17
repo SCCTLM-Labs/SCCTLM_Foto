@@ -163,7 +163,7 @@ const state = (b) => ['bf-busy', 'bf-done', 'bf-error'].filter((c) => b.classes.
 }
 
 // Round 2 polish: picker 4 dots, segment icons, keyframes, and toast behaviour
-for (const cls of ['brush-pill', 'rim-pill', 'persp-pill']) {
+for (const cls of ['brush-pill', 'rim-pill']) {
     const m = html.match(new RegExp('<label class="' + cls + '"[\\s\\S]*?<\\/label>'));
     assert.ok(m, cls + ' exists');
     assert.equal((m[0].match(/<circle\b/g) || []).length, 4, cls + ' palette icon has 4 circles');
@@ -174,8 +174,7 @@ for (const keyframe of ['pkTilt', 'pkDot', 'pkSpin', 'pkDip', 'fo-spin']) {
 assert.match(layout, /@keyframes seg-kick\b/, 'seg-kick keyframe in layout.css');
 
 const iconSegments = [
-    ['persp-segment[preset]', /<div class="persp-segment"[^>]*data-key="preset">([\s\S]*?)<\/div>/],
-    ['persp-segment[lens]', /<div class="persp-segment"[^>]*data-key="lens">([\s\S]*?)<\/div>/],
+    ['persp-segment[mode]', /<div class="persp-segment"[^>]*data-key="mode">([\s\S]*?)<\/div>/],
     ['ef-segment', /<div class="ef-segment"[^>]*>([\s\S]*?)<\/div>/]
 ];
 for (const [name, re] of iconSegments) {
