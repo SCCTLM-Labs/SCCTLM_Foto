@@ -107,4 +107,16 @@ assert.equal(image.message, 'Không tìm thấy ảnh.');
 assertClear(image, 'image');
 assert.equal(errors.explain(new Error('Hãy mở lại tệp C:\\x\\y rồi thử lại'), { source: 'update' }).message, 'Hãy mở lại tệp rồi thử lại', 'only the path token is removed');
 
+// Camera Raw Filter unavailability gets a targeted hint instead of the generic modal/layer message
+const acr = errors.explain(photoshop('The command "Adobe Camera Raw Filter" is not currently available'), { source: 'command', label: 'Áp màu' });
+assert.match(acr.title, /Camera Raw Filter/);
+assert.match(acr.message, /«Áp màu»/);
+assert.match(acr.action, /Filter > Camera Raw Filter/);
+assertClear(acr, 'acr');
+
+// Missing Path preflight for Stroke Brush Path survives untouched
+const noPath = errors.explain(photoshop('Chưa có đường Path để tạo nét cọ. Hãy dùng công cụ Pen (P) vẽ một đường Path trước rồi bấm Tạo Brush.'), { source: 'command', label: 'Action' });
+assert.match(noPath.message, /đường Path/);
+assertClear(noPath, 'noPath');
+
 console.log('check-error-messages: OK');

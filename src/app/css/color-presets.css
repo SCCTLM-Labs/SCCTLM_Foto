@@ -1,4 +1,4 @@
-/* Nhóm Màu & Preset: thẻ bộ màu (icon + tên), danh sách màu nhỏ và giỏ Mix */
+/* Nhóm Màu & Preset: thẻ bộ màu (icon + tên), lưới ảnh xem trước LUT và giỏ Mix */
 .color-presets { margin-bottom: var(--panel-gap); font-family: var(--font-ui); }
 .color-presets:empty { display: none; }
 .cp-open-raw {
@@ -27,25 +27,52 @@
 .cp-group.is-selected .cp-check { display: flex; }
 
 .cp-list {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; max-height: 168px; margin-top: 6px; padding-right: 2px; overflow-y: auto;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; max-height: 260px; margin-top: 8px; padding-right: 2px; overflow-y: auto;
 }
 .cp-list[hidden] { display: none; }
 .cp-list::-webkit-scrollbar { width: 4px; }
 .cp-list::-webkit-scrollbar-track { background: transparent; }
 .cp-list::-webkit-scrollbar-thumb { border-radius: 2px; background: rgba(255, 255, 255, .18); }
 .cp-list::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .32); }
-.cp-chip {
-    width: 100%; min-width: 0; height: var(--h-md); margin: 0; padding: 0 8px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-full);
-    background: var(--background); color: #d3d3d7; font: var(--fw-regular) var(--fs-sm)/24px var(--font-ui);
-    text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; transition: border-color 120ms, background 120ms, color 120ms;
-}
-.cp-chip:hover { border-color: var(--muted-2); background: var(--muted); color: #ffffff; }
-.cp-chip.is-unsupported { opacity: .35; cursor: not-allowed; }
-.cp-chip.is-unsupported:hover { border-color: var(--border); background: inherit; color: inherit; }
-.cp-chip.is-mixed { border-color: var(--select); color: #ffffff; }
-.cp-chip.is-active, .cp-chip.is-active:hover { border-color: var(--select); background: var(--select); color: var(--select-ink); }
 
-.cp-mix-toggle { margin-top: 8px; }
+/* Thẻ LUT kiểu Profile Browser của Camera Raw: ảnh preview phía trên, tên LUT ở thanh đáy */
+.cp-chip {
+    display: flex; flex-direction: column; align-items: stretch; width: 100%; min-width: 0; height: auto; margin: 0; padding: 0;
+    overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--background); color: #d3d3d7;
+    text-align: left; cursor: pointer; transition: border-color 120ms, background 120ms, transform 120ms;
+}
+.cp-thumb {
+    position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; background: #1c1c1e; overflow: hidden;
+}
+.cp-thumb-canvas {
+    display: block; width: 100%; height: 100%;
+}
+.cp-chip-label {
+    display: block; width: 100%; padding: 4px 6px; overflow: hidden; color: #d3d3d7;
+    font: var(--fw-regular) var(--fs-sm)/14px var(--font-ui); text-overflow: ellipsis; white-space: nowrap;
+    transition: background 120ms, color 120ms;
+}
+.cp-chip:hover { border-color: var(--muted-2); background: var(--muted); }
+.cp-chip:hover .cp-chip-label { color: #ffffff; }
+.cp-chip.is-unsupported { opacity: .35; cursor: not-allowed; }
+.cp-chip.is-unsupported:hover { border-color: var(--line); background: var(--background); }
+.cp-chip.is-mixed { border-color: var(--select); box-shadow: inset 0 0 0 1px var(--select); }
+.cp-chip.is-mixed .cp-chip-label { color: #ffffff; }
+.cp-chip.is-active, .cp-chip.is-active:hover { border-color: var(--select); background: var(--select); }
+.cp-chip.is-active .cp-chip-label, .cp-chip.is-active:hover .cp-chip-label { background: var(--select); color: var(--select-ink); font-weight: var(--fw-strong); }
+
+.cp-bar { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.cp-mix-toggle { flex: 1; min-width: 0; margin-top: 0; }
+.cp-refresh {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0; padding: 0;
+    border: 1px solid var(--line); border-radius: var(--r-md); background: transparent; color: var(--muted-foreground); cursor: pointer;
+    transition: border-color 120ms, background 120ms, color 120ms;
+}
+.cp-refresh svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.cp-refresh:hover { border-color: var(--muted-2); background: var(--muted); color: #ffffff; }
+.cp-refresh.is-loading svg { animation: cp-spin 700ms linear infinite; }
+@keyframes cp-spin { to { transform: rotate(360deg); } }
+
 .cp-mix[hidden] { display: none; }
 .cp-mix-hint { margin: 6px 0 4px; color: var(--muted-foreground); font-size: var(--fs-sm); line-height: 14px; }
 .cp-mix-row { margin-top: 4px; padding: 5px 8px 4px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--background); }

@@ -1,5 +1,5 @@
 // Run: node tests/check-panel-fit-subtabs.js
-// Verifies single-screen subtab layout (Retouch & Artboard), .panel overflow fix,
+// Verifies Retouch vertical stacked collapsible sections, Artboard subtabs, .panel overflow fix,
 // segment-motion .subtabs registration, .support-grid markup, and PanelFit height expansion.
 'use strict';
 const assert = require('node:assert/strict');
@@ -15,13 +15,15 @@ const html = read('src/app/index.html');
 const layoutCss = read('src/app/css/layout.css');
 const segJs = read('src/app/js/segment-motion.js');
 
-assert.match(html, /class="subtabs"[^>]*data-subtabs="retouch"/, 'Retouch has subtabs bar');
-assert.match(html, /class="subtabs"[^>]*data-subtabs="artboard"/, 'Artboard has subtabs bar');
-for (const sub of ['retouch', 'brush', 'color']) {
-    assert.match(html, new RegExp('data-sub="' + sub + '"'), 'Retouch subtab button ' + sub);
-    assert.match(html, new RegExp('data-sub-panel="' + sub + '"'), 'Retouch subtab panel ' + sub);
+assert.doesNotMatch(html, /data-subtabs="retouch"/, 'Retouch does not use a subtabs bar');
+for (const cls of ['group-retouch', 'group-brush', 'group-rim', 'group-color']) {
+    const tag = new RegExp('<section[^>]*class="[^"]*\\b' + cls + '\\b[^"]*"[^>]*>').exec(html);
+    assert.ok(tag, 'Retouch vertical section exists: ' + cls);
+    assert.doesNotMatch(tag[0], /\bdata-sub-panel=/, cls + ' is not gated by a subtab');
+    assert.doesNotMatch(tag[0], /\bhidden\b/, cls + ' is visible by default');
 }
-for (const sub of ['create', 'grid']) {
+assert.match(html, /class="subtabs"[^>]*data-subtabs="artboard"/, 'Artboard has subtabs bar');
+for (const sub of ['create', 'grid', 'doc']) {
     assert.match(html, new RegExp('data-sub="' + sub + '"'), 'Artboard subtab button ' + sub);
     assert.match(html, new RegExp('data-sub-panel="' + sub + '"'), 'Artboard subtab panel ' + sub);
 }
@@ -51,11 +53,11 @@ function makePanel(sub, hidden) {
     return { hidden: !!hidden, getAttribute: (k) => (k === 'data-sub-panel' ? sub : null) };
 }
 
-const btns = [makeBtn('retouch', true), makeBtn('brush', false), makeBtn('color', false)];
-const panels = [makePanel('retouch', false), makePanel('brush', true), makePanel('color', true)];
+const btns = [makeBtn('create', true), makeBtn('grid', false), makeBtn('doc', false)];
+const panels = [makePanel('create', false), makePanel('grid', true), makePanel('doc', true)];
 const pane = { querySelectorAll: () => panels };
 const bar = {
-    getAttribute: (k) => (k === 'data-subtabs' ? 'retouch' : null),
+    getAttribute: (k) => (k === 'data-subtabs' ? 'artboard' : null),
     closest: () => pane,
     querySelectorAll: () => btns,
     querySelector: () => btns[0]
@@ -80,15 +82,15 @@ subCtx.window = subCtx;
 vm.runInNewContext(read('src/app/js/subtabs.js'), subCtx);
 
 subCtx.scctlmFotoSubtabs.init();
-assert.equal(panels[0].hidden, false, 'retouch panel visible initially');
-assert.equal(panels[2].hidden, true, 'color panel hidden initially');
+assert.equal(panels[0].hidden, false, 'create panel visible initially');
+assert.equal(panels[2].hidden, true, 'doc panel hidden initially');
 
-subCtx.scctlmFotoSubtabs.select(bar, 'color', false);
-assert.equal(panels[0].hidden, true, 'retouch panel hidden after switching to color');
-assert.equal(panels[2].hidden, false, 'color panel visible after switching to color');
-assert.equal(btns[2].classList.contains('is-active'), true, 'color button active');
-assert.equal(store['scctlm.foto.subtab.retouch'], 'color', 'persisted to localStorage');
-assert.ok(events.some((e) => e.type === 'subtab-changed' && e.detail.sub === 'color'), 'subtab-changed emitted');
+subCtx.scctlmFotoSubtabs.select(bar, 'doc', false);
+assert.equal(panels[0].hidden, true, 'create panel hidden after switching to doc');
+assert.equal(panels[2].hidden, false, 'doc panel visible after switching to doc');
+assert.equal(btns[2].classList.contains('is-active'), true, 'doc button active');
+assert.equal(store['scctlm.foto.subtab.artboard'], 'doc', 'persisted to localStorage');
+assert.ok(events.some((e) => e.type === 'subtab-changed' && e.detail.sub === 'doc'), 'subtab-changed emitted');
 assert.ok(refitCount >= 2, 'PanelFit.refit called');
 
 // 3. PanelFit (fill-height.js) expands visible [data-fill="height"] within cap

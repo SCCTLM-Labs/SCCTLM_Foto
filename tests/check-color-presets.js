@@ -41,3 +41,41 @@ assert.match(legacy, /float\s*:\s*none\s*;/, 'legacy button rule keeps float: no
 const mixCss = fs.readFileSync(path.join(root, 'src/app/css/color-presets.css'), 'utf8');
 assert.match(mixCss, /\.cp-mix-apply:hover\s*\{[^}]*background:\s*var\(--(?:primary|commit-hover)\)/, 'Mix apply hover keeps primary/commit background');
 assert.match(mixCss, /\.cp-mix-apply\[disabled\]:hover/, 'Mix apply disabled hover is pinned');
+assert.match(mixCss, /\.cp-thumb\s*\{/, 'LUT card thumbnail container styled');
+assert.match(mixCss, /\.cp-chip-label\s*\{/, 'LUT card label bar styled');
+
+// LUT preview engine: parse real bundled .icc & .xmp files and verify pixel rendering
+const vm = require('node:vm');
+const indexHtml = fs.readFileSync(path.join(root, 'src/app/index.html'), 'utf8');
+assert.ok(indexHtml.indexOf('src="./js/color-lut-preview.js"') !== -1 &&
+    indexHtml.indexOf('src="./js/color-lut-preview.js"') < indexHtml.indexOf('src="./js/color-presets.js"'),
+    'color-lut-preview.js must load before color-presets.js');
+
+const sandbox = { window: {}, Uint8Array, Uint8ClampedArray, Buffer, Math, RegExp, parseFloat, isNaN, String };
+vm.runInNewContext(fs.readFileSync(path.join(root, 'src/app/js/color-lut-preview.js'), 'utf8'), sandbox);
+const eng = sandbox.window.scctlmFotoLutPreview;
+assert.ok(eng, 'scctlmFotoLutPreview exported');
+
+const iccRaw = fs.readFileSync(path.join(root, 'src/app/presets/colors/fuji/004.icc'));
+const lut = eng.parseIccLut(eng.base64ToBytes(iccRaw.toString('base64')));
+assert.ok(lut && lut.n >= 2 && lut.data.length === lut.n * lut.n * lut.n * 3, 'real ICC DeviceLink parsed');
+
+const sampleSrc = { width: 2, height: 1, data: new Uint8ClampedArray([180, 120, 70, 255, 40, 160, 210, 255]) };
+const iccOut = eng.renderPreview(sampleSrc, lut, null);
+assert.strictEqual(iccOut.data.length, sampleSrc.data.length, 'ICC output length matches');
+assert.strictEqual(iccOut.data[3], 255, 'ICC preserves alpha');
+assert.ok(iccOut.data[0] !== sampleSrc.data[0] || iccOut.data[1] !== sampleSrc.data[1] || iccOut.data[2] !== sampleSrc.data[2],
+    'ICC 3D LUT transforms pixel colour');
+
+const xmpText = fs.readFileSync(path.join(root, 'src/app/presets/colors/fuji/001.xmp'), 'utf8');
+const xmpParams = eng.parseXmpParams(xmpText);
+assert.ok(xmpParams, 'real XMP preset parsed');
+const xmpOut = eng.renderPreview(sampleSrc, null, xmpParams);
+assert.ok(xmpOut.data[0] !== sampleSrc.data[0] || xmpOut.data[1] !== sampleSrc.data[1] || xmpOut.data[2] !== sampleSrc.data[2],
+    'XMP parameters transform pixel colour');
+
+const grayParams = eng.parseXmpParams('<rdf:Description crs:ConvertToGrayscale="True"/>');
+const grayOut = eng.renderPreview(sampleSrc, null, grayParams);
+assert.strictEqual(grayOut.data[0], grayOut.data[1], 'grayscale R === G');
+assert.strictEqual(grayOut.data[1], grayOut.data[2], 'grayscale G === B');
+console.log('color presets: LUT preview engine OK');

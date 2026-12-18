@@ -1,4 +1,4 @@
-/* Thanh subtab trong mỗi tab (Retouch: Retouch / Cọ & Rim / Màu; Artboard: Tạo mới / Lưới).
+/* Thanh subtab trong tab Artboard (Tạo mới / Lưới / Tài liệu).
    Giữ mỗi màn hình gọn trong 1 khung panel như SCCTLM_Vector, nhớ lựa chọn qua localStorage. */
 (function (root) {
     'use strict';

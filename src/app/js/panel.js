@@ -27,16 +27,16 @@
     }
     window.scctlmFotoReportError = reportError;
     window.scctlmFotoErrorLine = errorLine;
-    // Tên nút người dùng thấy (từ index.html) cho lệnh doa/ext; rỗng nếu không phải nút trên panel
+    // Tên nút người dùng thấy (từ index.html) cho lệnh doa/ext; rơi về nhãn của loại lệnh nếu không phải nút onclick
     function buttonLabel(kind, name) {
         var wanted = (kind === 'doa' ? 'doa' : 'onClickButton') + "('" + name + "')";
         var buttons = document.querySelectorAll('button[onclick]');
         for (var i = 0; i < buttons.length; i += 1) {
             if (buttons[i].getAttribute('onclick') !== wanted) continue;
             var label = buttons[i].querySelector('span');
-            return label ? label.textContent : '';
+            return label ? label.textContent : (buttons[i].textContent || '').trim();
         }
-        return '';
+        return COMMANDS[kind] && COMMANDS[kind].label ? COMMANDS[kind].label : '';
     }
     function ask(title, message, confirmText, cancelText) {
         if (window.scctlmFotoDialog) return window.scctlmFotoDialog({ title: title, message: message, confirmText: confirmText, cancelText: cancelText });
@@ -89,8 +89,8 @@
             target: function (name) { return '$.scctlmFotoCommands[' + JSON.stringify(name) + ']'; } },
         ext: { valid: function (name) { return IDENT.test(name); },
             target: function (name) { return '$._ext_' + name + '.run'; } },
-        preset: { valid: function (name) { return PRESET_FILE.test(name); }, target: '$.scctlmFotoApplyBundledXmp', passName: true },
-        colormix: { valid: function (name) { return COLOR_MIX.test(name); }, target: '$.scctlmFotoApplyColorMix', passName: true },
+        preset: { valid: function (name) { return PRESET_FILE.test(name); }, target: '$.scctlmFotoApplyBundledXmp', passName: true, label: 'Preset' },
+        colormix: { valid: function (name) { return COLOR_MIX.test(name); }, target: '$.scctlmFotoApplyColorMix', passName: true, label: 'Áp màu' },
         play: { valid: function (name) { return BUNDLED_ACTION.test(name); }, target: '$.scctlmFotoPlayBundledAction', passName: true, label: 'Action' },
         ensure: { valid: function (name) { return BUNDLED_ACTION.test(name); }, target: '$.scctlmFotoEnsureBundledAction', passName: true, label: 'Action', anyDocument: true },
         // name đã qua kiểm tra; riêng danh sách phím tắt (nhiều dòng, tên Action tuỳ ý) không được

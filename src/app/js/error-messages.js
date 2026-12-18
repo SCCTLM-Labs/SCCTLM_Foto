@@ -54,6 +54,10 @@
             return pack('Panel chưa nói chuyện được với Photoshop', 'Photoshop không phản hồi lệnh từ panel.',
                 'Đóng hộp thoại đang mở trong Photoshop (nếu có), rồi bấm nút ↻ để nạp lại panel.');
         }],
+        [/Adobe Camera Raw Filter|Camera Raw/i, function (t, c) {
+            return pack('Camera Raw Filter chưa khả dụng', 'Photoshop không chạy được Camera Raw Filter cho ' + what(c) + '.',
+                'Kiểm tra mục Filter > Camera Raw Filter có bật không (cài đủ Adobe Camera Raw, thử tắt Use Graphics Processor trong Preferences > Performance nếu lỗi GPU), chọn lớp ảnh RGB 8/16-bit rồi thử lại.');
+        }],
         [/not currently available/i, function (t, c) {
             return pack('Photoshop chưa cho chạy lúc này', 'Photoshop không cho chạy ' + what(c) + ' ở trạng thái hiện tại.',
                 'Đóng hộp thoại hoặc chế độ đang mở (đang gõ chữ, đang Transform…), chọn một lớp ảnh thường rồi thử lại.');

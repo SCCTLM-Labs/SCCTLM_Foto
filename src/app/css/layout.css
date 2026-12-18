@@ -242,7 +242,7 @@ body {
     overflow: visible;
 }
 
-/* Thanh subtab gọn trong từng tab (Retouch / Artboard), trượt pill qua segment-motion.js */
+/* Thanh subtab gọn trong tab Artboard, trượt pill qua segment-motion.js */
 .subtabs {
     position: relative;
     display: flex;

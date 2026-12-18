@@ -137,6 +137,9 @@
             var problem = $._ext_RIMCOLOR.targetProblem();
             if (problem) throw new Error(problem);
         }
+        if (want.action === 'Stroke Brush Path' && app.activeDocument && app.activeDocument.pathItems && !app.activeDocument.pathItems.length) {
+            throw new Error('Ch\u01B0a c\u00F3 \u0111\u01B0\u1EDDng Path \u0111\u1EC3 t\u1EA1o n\u00E9t c\u1ECD. H\u00E3y d\u00F9ng c\u00F4ng c\u1EE5 Pen (P) v\u1EBD m\u1ED9t \u0111\u01B0\u1EDDng Path tr\u01B0\u1EDBc r\u1ED3i b\u1EA5m T\u1EA1o Brush.');
+        }
         var rim = want.action === 'YouTube Rim Light' && typeof $._ext_RIMCOLOR === 'object';
         if (rim) $._ext_RIMCOLOR.prepare();
         var rimSource = rim ? $._ext_RIMCOLOR.source() : null;

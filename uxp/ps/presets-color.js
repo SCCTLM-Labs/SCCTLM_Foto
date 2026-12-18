@@ -88,4 +88,34 @@ async function openRaw() {
   return 'SCCTLM_OK';
 }
 
-module.exports = { parseXmpToAcrDescriptor, applyXmpPreset, applyColorMix, openRaw };
+function getDocInfo() {
+  const { app } = getPs();
+  if (!app.documents || !app.documents.length) return '';
+  const doc = app.activeDocument;
+  return [doc.id, Math.round(doc.width), Math.round(doc.height), String(doc.mode || 'RGB')].join('|');
+}
+
+async function getDocThumbnail(maxSide) {
+  const { app, imaging } = getPs();
+  if (!app.documents || !app.documents.length) return 'SCCTLM_NO_DOCUMENT';
+  if (!imaging || typeof imaging.getPixels !== 'function') return '';
+  const doc = app.activeDocument;
+  const w = Math.round(doc.width);
+  const h = Math.round(doc.height);
+  const cap = Math.max(64, Math.min(320, Number(maxSide) || 180));
+  const scale = Math.min(1, cap / Math.max(w, h, 1));
+  const tw = Math.max(1, Math.round(w * scale));
+  const th = Math.max(1, Math.round(h * scale));
+  let b64 = '';
+  await runModal('SCCTLM_Foto: Thumbnail', async () => {
+    const res = await imaging.getPixels({ documentID: doc.id, targetSize: { width: tw, height: th }, colorSpace: 'RGB' });
+    try {
+      b64 = await imaging.encodeImageData({ imageData: res.imageData, base64: true });
+    } finally {
+      if (res && res.imageData && typeof res.imageData.dispose === 'function') res.imageData.dispose();
+    }
+  }, { suspendHistory: false });
+  return b64 ? ('data:image/jpeg;base64,' + b64 + '|' + w + '|' + h + '|' + doc.id) : '';
+}
+
+module.exports = { parseXmpToAcrDescriptor, applyXmpPreset, applyColorMix, openRaw, getDocInfo, getDocThumbnail };
