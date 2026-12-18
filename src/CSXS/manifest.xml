@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="vn.scctlm.foto" ExtensionBundleVersion="0.4.1" ExtensionBundleName="SCCTLM_Foto"
+<ExtensionManifest Version="7.0" ExtensionBundleId="vn.scctlm.foto" ExtensionBundleVersion="0.4.2" ExtensionBundleName="SCCTLM_Foto"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <ExtensionList>
-        <Extension Id="vn.scctlm.foto.panel" Version="0.4.1" />
-        <Extension Id="vn.scctlm.foto.perspective" Version="0.4.1" />
+        <Extension Id="vn.scctlm.foto.panel" Version="0.4.2" />
+        <Extension Id="vn.scctlm.foto.perspective" Version="0.4.2" />
     </ExtensionList>
     <ExecutionEnvironment>
         <HostList>

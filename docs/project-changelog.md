@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.4.2 — Xem trước LUT trực tiếp, cửa sổ Phối cảnh Adaptive Wide Angle & khôi phục Retouch dọc
+
+- **Xem trước LUT trực tiếp trong `Màu & Preset` (`color-lut-preview.js`):** hiển thị lưới thẻ ảnh xem trước kiểu Profile Browser (áp trực tiếp bảng LUT 3D `.icc` và tham số `.xmp` lên ảnh đang mở trong Photoshop, có ảnh mẫu dự phòng và hỗ trợ cả CEP lẫn Apple Silicon Native UXP).
+- **Khôi phục bố cục dọc cho tab Retouch:** bỏ thanh subtab `Retouch | Cọ & Rim | Màu`, đưa 4 nhóm **Retouch**, **Brush Lab**, **Rim Light** và **Màu & Preset** về dạng card xếp dọc có thể thu gọn/mở rộng riêng biệt.
+- **Tab Phối cảnh Adaptive Wide Angle (cửa sổ lớn độc lập):** dựng lại công cụ chỉnh phối cảnh với Adaptive Wide Angle và tách thành cửa sổ modeless rộng riêng (`vn.scctlm.foto.perspective`) để kéo đường cong/đường thẳng chính xác hơn.
+- **Thông báo lỗi tiếng Việt rõ ràng hơn:** bổ sung hướng dẫn cụ thể khi Camera Raw Filter chưa khả dụng hoặc chạy `Tạo Brush` (Stroke Brush Path) khi chưa vẽ đường Path.
+
 ## v0.4.1 — Dàn gọn toàn bộ tab vừa 1 màn hình & đồng bộ trọn bộ Artboard từ SCCTLM_Vector
 
 - **Dàn lại các tab vừa 1 khung màn hình:**

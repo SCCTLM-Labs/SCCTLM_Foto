@@ -1,6 +1,6 @@
 {
   "name": "scctlm-foto",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "description": "SCCTLM_Foto: panel retouch cho Photoshop (CEP).",
   "scripts": {
