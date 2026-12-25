@@ -7,12 +7,18 @@
     'use strict';
 
     var STORE_KEY = 'scctlmFotoPerspectiveAwa';
+    var LINES_KEY = 'scctlmFotoPerspectiveLines';
     var DEFAULT_W = 1920;
     var DEFAULT_H = 1280;
     var THUMB_SIDE = 1600;
     var NO_SCRIPT = 'SCCTLM_MISSING';
+    var BAD_LAYER = 'SCCTLM_BAD_LAYER';
+    // CEP sends keystrokes to Photoshop unless the window registers them (Windows / macOS key codes).
+    var KEYS_WIN = { plain: [8, 27, 32, 46, 67, 72, 80, 90], command: [48, 49, 89, 90, 187, 189], redo: 90 };
+    var KEYS_MAC = { plain: [51, 53, 49, 117, 8, 4, 35, 6], command: [29, 18, 16, 6, 24, 27], redo: 6 };
     var DEFAULT_HELP = 'Kéo trên ảnh để vẽ đường ràng buộc · Giữ Shift khoá Dọc/Ngang · Chuột phải đổi chế độ · Giữ Space kéo ảnh';
     var DEFAULT_PREFS = {
+        source: 'layer',
         mode: 'panorama',
         scale: 100,
         curvature: 35,
@@ -22,7 +28,11 @@
         showMesh: false
     };
 
-    var P, preview, cs;
+    var P, preview, cs, H, lines;
+    var history = null;
+    var linesKey = '';
+    var identity = '';
+    var source = { ok: true, layerId: 0, layerName: '', transparent: false };
     var el = {};
     var prefs = {};
     var state = null;
@@ -49,6 +59,7 @@
         Object.keys(DEFAULT_PREFS).forEach(function (k) {
             out[k] = saved[k] !== undefined ? saved[k] : DEFAULT_PREFS[k];
         });
+        if (isUxp() || out.source !== 'all') out.source = isUxp() ? 'all' : 'layer';
         if (P.MODES.indexOf(out.mode) === -1) out.mode = DEFAULT_PREFS.mode;
         if (P.BORDER_ACTIONS.indexOf(out.borderAction) === -1) out.borderAction = DEFAULT_PREFS.borderAction;
         out.scale = Math.max(P.SCALE.min, Math.min(P.SCALE.max, parseInt(out.scale, 10) || P.SCALE.def));
@@ -98,7 +109,8 @@
             done(false);
             return;
         }
-        cs.evalScript('typeof $._ext_PERSPECTIVE==="object"?"OK":"MISSING"', function (res) {
+        // identity() marks the current jsx: a copy loaded before an update is evaluated again
+        cs.evalScript('typeof $._ext_PERSPECTIVE==="object"&&$._ext_PERSPECTIVE.identity?"OK":"MISSING"', function (res) {
             if (res === 'OK') {
                 jsxReady = true;
                 done(true);
@@ -160,8 +172,14 @@
         el.toggleMesh.checked = prefs.showMesh;
 
         Array.prototype.forEach.call(el.borderRadios, function (r) {
-            r.checked = r.value === prefs.borderAction;
+            r.checked = r.value === borderAction();
+            r.disabled = source.transparent && fillsBorder(r.value);
         });
+        Array.prototype.forEach.call(el.sourceRadios, function (r) {
+            r.checked = r.value === prefs.source;
+        });
+        el.undo.disabled = !history || !history.canUndo();
+        el.redo.disabled = !history || !history.canRedo();
 
         setPressed(el.toolGroup, '.pw-tool-btn', 'data-tool', activeTool);
         var sel = selectedConstraint();
@@ -179,7 +197,8 @@
             el.docInfo.textContent = doc.w + ' × ' + doc.h + ' px · ' + doc.mode + ' (cần RGB)';
             setStatus('Ảnh đang ở hệ màu ' + doc.mode + '. Hãy chuyển sang RGB trước khi bấm OK.', 'warn');
         } else {
-            el.docInfo.textContent = doc.w + ' × ' + doc.h + ' px · RGB';
+            el.docInfo.textContent = doc.w + ' × ' + doc.h + ' px · RGB' + (source.layerName ? ' · Layer: ' + source.layerName : '');
+            el.docInfo.title = source.layerName;
         }
     }
 
@@ -209,6 +228,85 @@
         });
     }
 
+    // ---------- hoàn tác & ghi nhớ đường ràng buộc ----------
+    function snapshot() {
+        return { constraints: P.sanitizeConstraints(state.constraints), mode: state.mode, scale: state.scale, curvature: state.curvature };
+    }
+
+    function restore(snap) {
+        state = P.createState(doc.w, doc.h, snap);
+        selectedId = null;
+        prefs.mode = state.mode;
+        prefs.scale = state.scale;
+        prefs.curvature = state.curvature;
+        savePrefs();
+    }
+
+    // Ghi một bước hoàn tác sau mỗi thao tác hoàn chỉnh (thả chuột, đổi thông số, xoá...).
+    function commit() {
+        if (history && history.push(snapshot())) lines.set(linesKey, snapshot(), false);
+        refreshControls();
+    }
+
+    function stepHistory(redo) {
+        if (!history || applying || preview.isDragging()) return;
+        var snap = redo ? history.redo() : history.undo();
+        if (!snap) return;
+        restore(snap);
+        lines.set(linesKey, snap, false);
+        resolveAndRender();
+        setStatus('');
+    }
+
+    // Mở bộ đường kẻ của ảnh/layer vừa tải. Trả về thông báo cần hiện, nếu có.
+    function openLines(carryOver) {
+        var key = (identity || H.MEMORY_ONLY + doc.key) + '|' + doc.w + '|' + doc.h + '|' + (source.layerId || 'all');
+        if (key === linesKey) return '';
+        linesKey = key;
+        var saved = lines.get(key);
+        if (!saved) {
+            if (carryOver && history && state.constraints.length) {
+                lines.set(key, snapshot(), false);
+                return '';
+            }
+            resetState();
+            history = H.createHistory(snapshot());
+            return '';
+        }
+        if (saved.applied && !source.layerId) {
+            // Ảnh gộp đã chứa kết quả lần trước: kẻ lại ngay sẽ nắn hai lần, nên chỉ để sẵn trong Hoàn tác.
+            restore(saved);
+            history = H.createHistory(snapshot());
+            state.constraints = [];
+            history.push(snapshot());
+            return 'Ảnh này đã nắn trước đó. Bấm Hoàn tác để lấy lại các đường cũ.';
+        }
+        restore(saved);
+        history = H.createHistory(snapshot());
+        return 'Đã khôi phục ' + state.constraints.length + ' đường kẻ lần trước.';
+    }
+
+    function fillsBorder(action) {
+        return action === 'contentAware' || action === 'genFillSelect';
+    }
+
+    // Layer có vùng trong suốt sẵn: lấp viền sẽ lấp luôn vùng đó nên bỏ qua.
+    function borderAction() {
+        return source.transparent && fillsBorder(prefs.borderAction) ? 'none' : prefs.borderAction;
+    }
+
+    function hasTransparency(img) {
+        try {
+            var c = document.createElement('canvas');
+            c.width = c.height = 64;
+            var g = c.getContext('2d');
+            g.drawImage(img, 0, 0, 64, 64);
+            var data = g.getImageData(0, 0, 64, 64).data;
+            for (var i = 3; i < data.length; i += 4) if (data[i] < 250) return true;
+        } catch (e) { /* không đọc được điểm ảnh */ }
+        return false;
+    }
+
     // ---------- đồng bộ ảnh từ Photoshop ----------
     function parseInfo(res) {
         var parts = String(res || '').split('|');
@@ -225,13 +323,29 @@
         img.src = src;
     }
 
-    function loadThumbnail() {
+    function loadThumbnail(carryOver) {
         if (!doc.has) { preview.set({ image: null }); return; }
         var wanted = doc.key;
         setStatus('Đang tải ảnh xem trước từ Photoshop...');
-        cs.evalScript('typeof $._ext_PERSPECTIVE==="object"?$._ext_PERSPECTIVE.thumbnail(' + THUMB_SIDE + '):"' + NO_SCRIPT + '"', function (res) {
-            if (wanted !== doc.key) return;
+        var byLayer = prefs.source === 'layer';
+        cs.evalScript('typeof $._ext_PERSPECTIVE==="object"?$._ext_PERSPECTIVE.thumbnail(' + THUMB_SIDE + (byLayer ? ',true' : '') + '):"' + NO_SCRIPT + '"', function (res) {
+            if (wanted !== doc.key || byLayer !== (prefs.source === 'layer')) return;
             var raw = String(res || '');
+            var fields = raw.split('|');
+            source = { ok: true, layerId: 0, layerName: '', transparent: false };
+            if (byLayer && fields.length === 6) {
+                source.layerId = parseInt(fields[4], 10);
+                source.layerName = decodeURIComponent(fields[5]);
+            } else if (byLayer) {
+                source.ok = false;
+                resolveAndRender();
+                setStatus(raw === BAD_LAYER
+                    ? 'Layer đang chọn không có điểm ảnh để nắn. Hãy chọn layer ảnh rồi bấm Làm mới, hoặc chọn Toàn bộ ảnh.'
+                    : 'Không đọc được layer đang chọn. Hãy chọn một layer ảnh rồi bấm Làm mới.', 'error');
+                return;
+            }
+            var note = openLines(carryOver);
+            resolveAndRender();
             if (raw.charAt(0) === '{') {
                 try {
                     var parsed = JSON.parse(raw);
@@ -240,20 +354,21 @@
                             if (wanted === doc.key) {
                                 preview.set({ image: img });
                                 preview.zoomFit();
-                                setStatus('');
+                                setStatus(note);
                             }
                         });
                     }
                 } catch (e) { setStatus(''); }
                 return;
             }
-            var parts = raw.split('|');
-            if (parts.length !== 4) { setStatus(''); return; }
-            loadImageSrc(fileUrl(parts[0]), function (img) {
+            if (fields.length < 4) { setStatus(''); return; }
+            loadImageSrc(fileUrl(fields[0]), function (img) {
                 if (wanted === doc.key) {
+                    source.transparent = byLayer && hasTransparency(img);
                     preview.set({ image: img });
                     preview.zoomFit();
-                    setStatus('');
+                    refreshControls();
+                    setStatus(note);
                 }
             }, function () {
                 if (wanted === doc.key) {
@@ -271,9 +386,12 @@
             return;
         }
         syncing = true;
-        cs.evalScript('typeof $._ext_PERSPECTIVE==="object"?$._ext_PERSPECTIVE.info():"' + NO_SCRIPT + '"', function (res) {
+        cs.evalScript('typeof $._ext_PERSPECTIVE==="object"?$._ext_PERSPECTIVE.info()+($._ext_PERSPECTIVE.identity?"\\n"+$._ext_PERSPECTIVE.identity():""):"' + NO_SCRIPT + '"', function (res) {
             syncing = false;
-            var next = parseInfo(res), changed = false;
+            var reply = String(res || '').split('\n');
+            var next = parseInfo(reply[0]), changed = false;
+            var previousKey = doc.key;
+            identity = reply[1] || '';
             if (next) {
                 changed = force || next.key !== doc.key;
                 doc = next;
@@ -282,7 +400,11 @@
                 doc = { key: '', has: false, w: DEFAULT_W, h: DEFAULT_H, mode: '' };
             }
             if (changed) {
-                resetState();
+                if (doc.key !== previousKey) {
+                    resetState();
+                    history = null;
+                    linesKey = '';
+                }
                 preview.set({ image: null });
                 resolveAndRender();
                 loadThumbnail();
@@ -343,24 +465,30 @@
             setStatus('Ảnh cần ở hệ màu RGB trước khi áp dụng.', 'error');
             return;
         }
+        if (!source.ok) {
+            setStatus('Hãy chọn một layer ảnh trong Photoshop rồi bấm Làm mới.', 'error');
+            return;
+        }
         applying = true;
         el.btnOk.disabled = true;
         setStatus('Đang xuất ảnh gốc và nắn phối cảnh độ phân giải cao...');
 
-        cs.evalScript('typeof $._ext_PERSPECTIVE==="object"?$._ext_PERSPECTIVE.exportFull():"' + NO_SCRIPT + '"', function (res) {
+        cs.evalScript('typeof $._ext_PERSPECTIVE==="object"?$._ext_PERSPECTIVE.exportFull(' + (source.layerId || '') + '):"' + NO_SCRIPT + '"', function (res) {
             var raw = String(res || '');
-            if (!raw || raw === NO_SCRIPT || raw === 'SCCTLM_NO_DOCUMENT' || raw.indexOf('SCCTLM_ERROR') === 0) {
+            if (!raw || raw === NO_SCRIPT || raw === 'SCCTLM_NO_DOCUMENT' || raw === BAD_LAYER || raw.indexOf('SCCTLM_ERROR') === 0) {
                 applying = false;
                 el.btnOk.disabled = false;
                 setStatus('Không xuất được ảnh gốc từ Photoshop.', 'error');
                 return;
             }
 
+            var docId = parseInt(doc.key, 10), exportedId = docId;
             var srcUrl = '', srcPathToClean = '', origW = doc.w, origH = doc.h;
             if (raw.charAt(0) === '{') {
                 try {
                     var parsed = JSON.parse(raw);
                     srcUrl = parsed.dataUrl || '';
+                    exportedId = Number(parsed.id) || docId;
                     origW = parsed.width || doc.w;
                     origH = parsed.height || doc.h;
                 } catch (e) { srcUrl = ''; }
@@ -368,6 +496,7 @@
                 var parts = raw.split('|');
                 if (parts.length === 4) {
                     srcPathToClean = parts[0];
+                    exportedId = parseInt(parts[3], 10);
                     srcUrl = fileUrl(parts[0]);
                     origW = parseInt(parts[1], 10) || doc.w;
                     origH = parseInt(parts[2], 10) || doc.h;
@@ -381,19 +510,29 @@
                 return;
             }
 
+            if (exportedId !== docId || origW !== doc.w || origH !== doc.h) {
+                cleanupTempFileCep(srcPathToClean);
+                applying = false;
+                el.btnOk.disabled = false;
+                setStatus('Photoshop đang mở ảnh khác. Hãy quay lại ảnh cũ hoặc bấm Làm mới.', 'error');
+                return;
+            }
+
             loadImageSrc(srcUrl, function (fullImg) {
                 try {
                     var fullMesh = P.solveMesh(state);
                     var warpedCanvas = window.scctlmFotoPerspectivePreview.renderWarpToCanvas(fullImg, fullMesh, origW, origH);
                     var pngDataUrl = warpedCanvas.toDataURL('image/png');
-                    var crop = prefs.borderAction === 'autoCrop' ? P.computeInscribedCrop(fullMesh) : null;
+                    var crop = borderAction() === 'autoCrop' ? P.computeInscribedCrop(fullMesh) : null;
                     var spec = {
                         v: 2,
                         width: origW,
                         height: origH,
-                        borderAction: prefs.borderAction,
-                        crop: crop
+                        borderAction: borderAction(),
+                        crop: crop,
+                        docId: docId
                     };
+                    if (source.layerId) spec.layerId = source.layerId;
                     if (isUxp()) {
                         spec.filePath = '';
                         spec.pngBase64 = pngDataUrl.replace(/^data:image\/png;base64,/, '');
@@ -413,6 +552,7 @@
                         applying = false;
                         el.btnOk.disabled = false;
                         if (result === 'SCCTLM_OK') {
+                            lines.set(linesKey, snapshot(), true);
                             closeWindow();
                         } else if (result !== 'SCCTLM_CANCEL') {
                             setStatus('Áp dụng thất bại: ' + String(result || 'Lỗi không xác định'), 'error');
@@ -457,6 +597,7 @@
             sel.mode = mode;
             if (mode !== 'arbitrary') sel.angle = null;
             resolveAndRender();
+            commit();
             return;
         }
         newLineMode = mode;
@@ -469,6 +610,7 @@
         state.constraints = state.constraints.filter(function (c) { return c.id !== selectedId; });
         selectedId = null;
         resolveAndRender();
+        commit();
     }
 
     function setTool(tool) {
@@ -503,6 +645,7 @@
             prefs.mode = val;
             savePrefs();
             resolveAndRender();
+            commit();
         });
 
         el.scale.addEventListener('input', function () {
@@ -510,14 +653,25 @@
             prefs.scale = state.scale;
             resolveAndRender();
         });
-        el.scale.addEventListener('change', savePrefs);
+        el.scale.addEventListener('change', function () { savePrefs(); commit(); });
 
         el.curvature.addEventListener('input', function () {
             state.curvature = parseInt(el.curvature.value, 10);
             prefs.curvature = state.curvature;
             resolveAndRender();
         });
-        el.curvature.addEventListener('change', savePrefs);
+        el.curvature.addEventListener('change', function () { savePrefs(); commit(); });
+
+        Array.prototype.forEach.call(el.sourceRadios, function (radio) {
+            radio.addEventListener('change', function () {
+                if (!radio.checked) return;
+                prefs.source = radio.value;
+                savePrefs();
+                if (doc.has) loadThumbnail(true);
+            });
+        });
+        el.undo.addEventListener('click', function () { stepHistory(false); });
+        el.redo.addEventListener('click', function () { stepHistory(true); });
 
         Array.prototype.forEach.call(el.borderRadios, function (radio) {
             radio.addEventListener('change', function () {
@@ -573,7 +727,8 @@
             resetState();
             preview.zoomFit();
             resolveAndRender();
-            setStatus('Đã đặt lại đường ràng buộc và thông số.');
+            commit();
+            setStatus('Đã đặt lại. Bấm Hoàn tác để lấy lại.');
         });
 
         el.btnOk.addEventListener('click', applyAndClose);
@@ -618,8 +773,15 @@
                 closeWindow();
                 return;
             }
-            if (inField) return;
             var k = String(ev.key || '').toLowerCase();
+            if (ev.ctrlKey || ev.metaKey) {
+                if (k === 'z' || k === 'y') {
+                    ev.preventDefault();
+                    stepHistory(k === 'y' || ev.shiftKey);
+                }
+                return;
+            }
+            if (inField) return;
             if (k === 'c') setTool('constraint');
             else if (k === 'p') setTool('straight');
             else if (k === 'h') setTool('hand');
@@ -627,9 +789,26 @@
         });
     }
 
+    function registerKeys() {
+        if (!isCep() || !cs || typeof cs.registerKeyEventsInterest !== 'function') return;
+        var mac = /Mac/i.test(navigator.platform);
+        var keys = mac ? KEYS_MAC : KEYS_WIN;
+        function withCommand(code, shift) {
+            var item = { keyCode: code };
+            item[mac ? 'metaKey' : 'ctrlKey'] = true;
+            if (shift) item.shiftKey = true;
+            return item;
+        }
+        var list = keys.plain.map(function (code) { return { keyCode: code }; })
+            .concat(keys.command.map(function (code) { return withCommand(code); }), withCommand(keys.redo, true));
+        try { cs.registerKeyEventsInterest(JSON.stringify(list)); } catch (e) { /* nút bấm vẫn dùng được */ }
+    }
+
     function init() {
         P = window.scctlmFotoPerspective;
-        if (!P || !window.scctlmFotoPerspectivePreview) return;
+        H = window.scctlmFotoPerspectiveHistory;
+        if (!P || !H || !window.scctlmFotoPerspectivePreview) return;
+        lines = H.createStore(window.localStorage, LINES_KEY);
         try {
             cs = (isCep() || isUxp()) && window.CSInterface ? new window.CSInterface() : null;
         } catch (e) {
@@ -651,6 +830,9 @@
         el.curvature = document.querySelector('.pw-curvature');
         el.curvatureValue = document.querySelector('.pw-curvature-value');
         el.borderRadios = document.querySelectorAll('input[name="pw-border"]');
+        el.sourceRadios = document.querySelectorAll('input[name="pw-source"]');
+        el.undo = document.querySelector('.pw-undo');
+        el.redo = document.querySelector('.pw-redo');
         el.status = document.querySelector('.pw-status');
         el.zoomIn = document.querySelector('.pw-zoom-in');
         el.zoomOut = document.querySelector('.pw-zoom-out');
@@ -668,10 +850,11 @@
         prefs = loadPrefs();
         preview = window.scctlmFotoPerspectivePreview.create(el.canvas, {
             loupeCanvas: el.loupe,
-            onChange: function (nextState, nextSel) {
+            onChange: function (nextState, nextSel, done) {
                 state = nextState;
                 selectedId = nextSel;
                 resolveAndRender();
+                if (done) commit();
             },
             onContextMenu: showContextMenu,
             onViewChange: function (info) {
@@ -681,8 +864,11 @@
             }
         });
 
+        document.querySelector('.pw-source-section').hidden = isUxp();
         resetState();
+        history = H.createHistory(snapshot());
         bindEvents();
+        registerKeys();
         resolveAndRender();
 
         // Expose lightweight test/debug hook for automated UI verification
@@ -697,6 +883,7 @@
             loadTestImage: function (src, w, h, done) {
                 doc = { key: 'test|' + w + '|' + h, has: true, w: w, h: h, mode: 'RGB' };
                 resetState();
+                history = H.createHistory(snapshot());
                 loadImageSrc(src, function (img) {
                     preview.set({ image: img });
                     preview.zoomFit();

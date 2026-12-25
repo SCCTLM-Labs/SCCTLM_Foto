@@ -20,6 +20,11 @@ function setup(options) {
             targetDoc._layers.unshift(copy);
             return copy;
         },
+        visible: true,
+        opacity: 100,
+        blendMode: 'normal',
+        grouped: false,
+        move(target, where) { log.push(`move ${where} ${target.name}`); },
         translate(dx, dy) {
             log.push(`translate ${dx.v},${dy.v}`);
         }
@@ -71,9 +76,11 @@ function setup(options) {
         constructor() { this.props = {}; }
         putReference(k, v) { this.props[k] = v; }
         putEnumerated(k, t, v) { this.props[k] = `${t}:${v}`; }
+        putBoolean(k, v) { this.props[k] = v; }
         putUnitDouble(k, u, v) { this.props[k] = `${v}${u}`; }
     }
     class ActionReference {
+        putIdentifier(k, v) { this.id = v; }
         putProperty(k, v) { this.prop = `${k}:${v}`; }
         putEnumerated(k, t, v) { this.en = `${k}:${t}:${v}`; }
     }
@@ -93,6 +100,7 @@ function setup(options) {
     const executeAction = (id, desc) => {
         log.push('exec ' + id + (desc.props.Usng ? ':' + desc.props.Usng : ''));
         if (id === 'setd') doc.selected = true;
+        if (id === 'slct') doc.activeLayer = options.layers[desc.props.null.id];
     };
 
     const context = vm.createContext({
@@ -110,7 +118,8 @@ function setup(options) {
         String,
         Units: { PIXELS: 'PIXELS' },
         DialogModes: { NO: 'NO' },
-        ElementPlacement: { PLACEATBEGINNING: 'BEGIN' },
+        ElementPlacement: { PLACEATBEGINNING: 'BEGIN', PLACEBEFORE: 'BEFORE' },
+        BlendMode: { NORMAL: 'normal', PASSTHROUGH: 'passThrough' },
         SaveOptions: { DONOTSAVECHANGES: 'NO' },
         TrimType: { TRANSPARENT: 'TRANSPARENT' }
     });
@@ -185,4 +194,23 @@ function setup(options) {
     assert.equal(missing.app.displayDialogs, 'ALL');
 }
 
-console.log('PASS: perspective-draw (info, exact alignment, Content-Aware Fill, Gen Fill select, Auto-Crop, cleanup, size guard)');
+// 8. Layer source: the result goes right above the source layer, takes over its look, and the source is hidden
+{
+    const photo = { name: 'Photo', visible: true, opacity: 60, blendMode: 'multiply', grouped: true };
+    const { PD, doc, log } = setup({ layers: { 7: photo } });
+    PD.run({ v: 2, width: 1000, height: 800, filePath: 'C:/tmp/warped.png', borderAction: 'none', docId: 42, layerId: 7 });
+    assert.ok(log.includes('move BEFORE Photo'));
+    assert.equal(photo.visible, false);
+    assert.equal(doc.activeLayer.name, PD.LAYER_NAME);
+    assert.deepEqual([doc.activeLayer.visible, doc.activeLayer.opacity, doc.activeLayer.blendMode, doc.activeLayer.grouped], [true, 60, 'multiply', true]);
+    assert.equal(log.filter((l) => l.startsWith('history ')).length, 1, 'still one undo step');
+}
+
+// 9. Another document with the same size is refused
+{
+    const { PD, log } = setup();
+    assert.throws(() => PD.run({ v: 2, width: 1000, height: 800, filePath: 'C:/tmp/warped.png', docId: 43 }), /ảnh khác/);
+    assert.equal(log.length, 0);
+}
+
+console.log('PASS: perspective-draw (layer source, info, exact alignment, Content-Aware Fill, Gen Fill select, Auto-Crop, cleanup, size guard)');

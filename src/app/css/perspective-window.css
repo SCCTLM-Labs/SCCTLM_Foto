@@ -140,6 +140,7 @@
 }
 
 .pw-help-text {
+    flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -367,6 +368,19 @@
     height: 240px;
 }
 
+/* Source: selected layer or whole image */
+.pw-source-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+}
+.pw-source-list .pw-radio-item {
+    padding: 5px 6px;
+    gap: 5px;
+    font-size: 11.5px;
+    white-space: nowrap;
+}
+
 /* Border actions radio group */
 .pw-border-list {
     display: flex;
@@ -388,6 +402,7 @@
     transition: background 120ms, border-color 120ms;
 }
 .pw-radio-item:hover { background: #313131; }
+.pw-radio-item:has(input:disabled) { opacity: .45; cursor: default; }
 .pw-radio-item:has(input:checked) {
     background: #26362d;
     border-color: rgba(68, 186, 118, .55);
@@ -470,6 +485,9 @@
     font-weight: var(--fw-strong);
 }
 .pw-chip-btn:hover { background: #484848; color: #ffffff; }
+.pw-chip-btn[disabled] { opacity: .4; cursor: default; background: #363636; color: #e4e4e2; }
+.pw-chip-btn,
+.pw-del-line { flex: 0 0 auto; white-space: nowrap; }
 
 .pw-meta-sep { opacity: .45; }
 
@@ -477,6 +495,11 @@
 .pw-count {
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+}
+.pw-doc-info {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .pw-del-line {

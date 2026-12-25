@@ -5,7 +5,10 @@
 var fs = require('fs');
 var path = require('path');
 
-var LOADER_VERSION = 1;
+// Raise together with minLoaderVersion in app/version.json whenever the app needs a changed shell file
+// (CSXS/manifest.xml, *loader.html, loader.js, loader-core.js): self-update replaces app/ only.
+// 2: standalone Perspective and 3D grid windows.
+var LOADER_VERSION = 2;
 var MAX_BOOT_ATTEMPTS = 3;
 var DEFAULT_RENAME_RETRIES = 5;
 var DEFAULT_RENAME_DELAY_MS = 50;

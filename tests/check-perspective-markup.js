@@ -70,8 +70,8 @@ assert.deepEqual([Number(curv[1]), Number(curv[2])], [P.CURVATURE.min, P.CURVATU
 assert.match(winHtml, /<canvas class="pw-loupe" width="240" height="240"/, 'Detail loupe is 240x240');
 
 // 6. Standalone window scripts in dependency order & stylesheets linked
-const winOrder = ['CSInterface.js', 'perspective-geometry.js', 'perspective-preview.js', 'perspective-window.js'].map((name) => winHtml.indexOf('./js/' + name));
-assert.ok(winOrder.every((i) => i > 0) && winOrder[0] < winOrder[1] && winOrder[1] < winOrder[2] && winOrder[2] < winOrder[3], 'standalone script order');
+const winOrder = ['CSInterface.js', 'perspective-geometry.js', 'perspective-preview.js', 'perspective-history.js', 'perspective-window.js'].map((name) => winHtml.indexOf('./js/' + name));
+assert.ok(winOrder.every((i) => i > 0) && winOrder[0] < winOrder[1] && winOrder[1] < winOrder[2] && winOrder[2] < winOrder[3] && winOrder[3] < winOrder[4], 'standalone script order');
 assert.ok(winHtml.includes('href="css/perspective-window.css"'), 'standalone stylesheet linked');
 
 // 7. UXP dispatcher & modal dialog wiring

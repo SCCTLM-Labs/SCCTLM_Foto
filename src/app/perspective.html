@@ -58,7 +58,9 @@
     <main class="pw-center">
       <div class="pw-helpbar">
         <span class="pw-help-text">Kéo trên ảnh để vẽ đường ràng buộc · Giữ Shift khoá Dọc/Ngang · Chuột phải đổi chế độ · Giữ Space kéo ảnh</span>
-        <button type="button" class="pw-refresh-btn" title="Tải lại ảnh đang mở từ Photoshop" aria-label="Làm mới ảnh từ Photoshop">
+        <button type="button" class="pw-chip-btn pw-undo" disabled title="Hoàn tác (Ctrl Z)">Hoàn tác</button>
+        <button type="button" class="pw-chip-btn pw-redo" disabled title="Làm lại (Ctrl Shift Z)">Làm lại</button>
+        <button type="button" class="pw-refresh-btn" title="Tải lại ảnh hoặc layer đang chọn từ Photoshop (giữ các đường đã kẻ)" aria-label="Làm mới ảnh từ Photoshop">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.4h-2.4"/></svg>
           <span>Làm mới</span>
         </button>
@@ -85,6 +87,16 @@
         <button type="button" class="pw-btn-ok">OK</button>
         <button type="button" class="pw-btn-cancel">Hủy</button>
       </div>
+
+      <div class="pw-divider"></div>
+
+      <section class="pw-section pw-source-section">
+        <span class="pw-field-label">Nắn phối cảnh cho</span>
+        <div class="pw-source-list" role="radiogroup" aria-label="Phần ảnh cần nắn phối cảnh">
+          <label class="pw-radio-item" title="Chỉ nắn layer đang chọn trong Photoshop. Kết quả nằm ngay trên layer đó, layer gốc được ẩn đi."><input type="radio" name="pw-source" value="layer" checked><span>Layer đang chọn</span></label>
+          <label class="pw-radio-item" title="Gộp mọi layer đang hiện thành một ảnh rồi nắn. Kết quả nằm trên cùng."><input type="radio" name="pw-source" value="all"><span>Toàn bộ ảnh</span></label>
+        </div>
+      </section>
 
       <div class="pw-divider"></div>
 
@@ -174,6 +186,7 @@
   <script src="./js/CSInterface.js"></script>
   <script src="./js/perspective-geometry.js"></script>
   <script src="./js/perspective-preview.js"></script>
+  <script src="./js/perspective-history.js"></script>
   <script src="./js/perspective-window.js"></script>
 </body>
 </html>
