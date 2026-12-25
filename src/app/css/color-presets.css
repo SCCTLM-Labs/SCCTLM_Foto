@@ -12,6 +12,9 @@
 .cp-open-raw:hover svg { transform: scale(1.1); }
 .cp-open-raw:active { transform: scale(.98); }
 .cp-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+/* Panel thấp: 6 bộ màu về một hàng, khung cọ thấp lại, để tab Retouch hiện trọn mà không phải cuộn. */
+@media (max-height: 1079px) { .cp-groups { grid-template-columns: repeat(6, 1fr); gap: 5px; } }
+@media (max-height: 979px) { [data-card="brush"] .brush-preview { height: 58px; } }
 .cp-group {
     position: relative; display: block; width: 100%; min-width: 0; height: auto; margin: 0; padding: 0; border: 0;
     border-radius: 22%; background: transparent; cursor: pointer; transition: transform 120ms, filter 120ms;

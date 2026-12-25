@@ -14,6 +14,14 @@
     var NORMAL_TITLE = 'Ẩn / hiện các lớp retouch do panel tạo để so với ảnh gốc';
     var VIEWING_TITLE = 'Các lớp retouch đang ẩn. Bấm để hiện lại trước khi lưu ảnh';
 
+    // Nút nằm trong "Thêm công cụ": vừa chuyển sang xem ảnh gốc thì mở nhóm ra để lời nhắc không bị khuất.
+    var wasHidden = false;
+    function reveal(button) {
+        var grid = button.closest && button.closest('.action-grid[hidden]');
+        var toggle = grid && root.document.querySelector('.retouch-more[aria-controls="' + grid.id + '"]');
+        if (toggle) toggle.click();
+    }
+
     function apply(hidden) {
         var button = root.document && root.document.querySelector(SELECTOR);
         if (!button) return;
@@ -21,6 +29,8 @@
         button.setAttribute('aria-pressed', hidden ? 'true' : 'false');
         button.title = hidden ? VIEWING_TITLE : NORMAL_TITLE;
         if (label) label.textContent = hidden ? VIEWING : NORMAL;
+        if (hidden && !wasHidden) reveal(button);
+        wasHidden = hidden;
     }
 
     function refresh() {
