@@ -100,7 +100,9 @@
         frame: { valid: function (name) { return window.scctlmFotoExifFrame.spec.test(name); }, target: '$._ext_EXIFFRAME.run', passName: true, label: 'Watermark' },
         wm: { valid: function (name) { return window.scctlmFotoWmSpec.plan.test(name); }, target: '$._ext_WMDRAW.run', passName: true, label: 'Watermark' },
         // Lưới phối cảnh: spec đã qua window.scctlmFotoPerspective.spec; vẽ bằng jsx/perspective-draw.jsx. Không nằm trong Trước / Sau (lưới là guide, không phải retouch)
-        persp: { valid: function (name) { return window.scctlmFotoPerspective.spec.test(name); }, target: '$._ext_PERSPECTIVE.run', passName: true, label: 'Phối cảnh' }
+        persp: { valid: function (name) { return window.scctlmFotoPerspective.spec.test(name); }, target: '$._ext_PERSPECTIVE.run', passName: true, label: 'Phối cảnh' },
+        // Lưới 3D: các nét vector đã qua window.scctlmFotoBoxGridSpec.test; vẽ bằng jsx/box-grid.jsx
+        boxgrid: { valid: function (name) { return window.scctlmFotoBoxGridSpec.test(name); }, target: '$._ext_BOXGRID.run', passName: true, label: 'Lưới 3D' }
     };
     // Only WM (its own batch dialog), BPP/BPPRESET (brush setup), OPENRAW (opens the image) and BUGFIX run without an open image;
     // BA processes every open document, so it needs at least one.
@@ -232,6 +234,7 @@
     window.scctlmFotoRunWm = function (plan, done) { run('wm', plan, done); };
     // spec đã qua window.scctlmFotoPerspective.spec; vẽ nhóm layer lưới phối cảnh bằng jsx/perspective-draw.jsx
     window.scctlmFotoRunPerspective = function (spec, done) { run('persp', spec, done); };
+    window.scctlmFotoRunBoxGrid = function (spec, done) { run('boxgrid', spec, done); };
     // Cho module khác (js/brush-setup-controls.js, js/rim-color-controls.js) chạy lệnh $._ext_<name> và nhận kết quả
     window.scctlmFotoRunCommand = function (name, done, arg) { run('ext', name, done, arg); };
 

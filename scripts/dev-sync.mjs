@@ -16,6 +16,7 @@ const SHELL_FILES = [
   path.join('CSXS', 'manifest.xml'),
   'loader.html',
   'perspective-loader.html',
+  'grid3d-loader.html',
   'loader.js',
   'loader-core.js'
 ];

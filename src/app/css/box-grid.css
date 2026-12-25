@@ -1,0 +1,108 @@
+/* --- Phối cảnh › Lưới 3D: thẻ trong panel và cửa sổ lớn (grid3d.html) --- */
+.bg3, .bg3-main, .bg3-side { display: flex; flex-direction: column; gap: 8px; font-family: var(--font-ui); color: var(--foreground); }
+:where(.bg3) button, :where(.bg3) button:hover, :where(.bg3) button:active {
+    float: none; width: auto; height: auto; margin: 0; padding: 0; overflow: visible; border: 0; border-radius: 0;
+    background: none; box-shadow: none; color: inherit; cursor: pointer; font-family: inherit; white-space: nowrap;
+}
+.bg3-head { display: flex; align-items: center; gap: 6px; }
+.bg3-title { flex: 1; min-width: 0; font: var(--fw-strong) var(--fs-lg)/20px var(--font-ui); }
+.bg3-badge { color: var(--muted-foreground); font: var(--fw-regular) var(--fs-xs)/20px var(--font-ui); }
+
+.bg3-stage { position: relative; overflow: hidden; border-radius: var(--r-md); background: #171717; }
+.bg3-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: default; outline: none; }
+.bg3-canvas:focus-visible { box-shadow: inset 0 0 0 1.5px var(--ring, #4cc479); }
+.bg3-float { position: absolute; left: 6px; top: 6px; display: flex; gap: 4px; }
+.bg3 .bg3-float .bg3-ic { background: rgba(28, 28, 28, .82); }
+.bg3 .bg3-float .bg3-ic:hover { background: #3a3a3a; }
+.bg3 .bg3-float .bg3-ic[aria-pressed="true"] { background: var(--select); color: var(--select-ink); }
+/* Quả cầu trục, cùng màu và cách dùng với Mạc Họa Kỳ Studio */
+.bg3-ball { --axx: #ff5566; --axy: #7ed321; --axz: #4a9bff; position: absolute; right: 6px; top: 6px; width: 66px; height: 66px; touch-action: none; cursor: grab; }
+.bg3-ball:active { cursor: grabbing; }
+.bg3-ball .bg { fill: rgba(20, 20, 20, .72); }
+.bg3-ball:hover .bg { fill: rgba(20, 20, 20, .9); }
+.bg3-ball .ax-x { --c: var(--axx); } .bg3-ball .ax-y { --c: var(--axy); } .bg3-ball .ax-z { --c: var(--axz); }
+.bg3-ball path { stroke: var(--c); stroke-width: 2.5; }
+.bg3-ball g circle { fill: var(--c); }
+.bg3-ball .neg circle { fill: #2b2b2b; stroke: var(--c); stroke-width: 1.5; }
+.bg3-ball .hot circle { stroke: #fff; stroke-width: 2; }
+.bg3-ball text { font: 700 12px/1 var(--font-ui); text-anchor: middle; fill: #111; pointer-events: none; }
+.bg3-ball .neg text { font-size: 8px; fill: #fff; }
+.bg3-tools { display: flex; gap: 4px; }
+.bg3 .bg3-ic { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--r-sm); background: var(--control); color: var(--foreground); }
+.bg3 .bg3-ic:hover { background: var(--control-hover); }
+.bg3 .bg3-ic[aria-pressed="true"] { background: var(--select); color: var(--select-ink); }
+.bg3 .bg3-ic:disabled { opacity: .4; cursor: default; }
+.bg3-ic svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+.bg3-row { display: flex; align-items: center; gap: 8px; }
+.bg3 .bg3-lab { flex: 0 0 62px; white-space: nowrap; color: var(--foreground); font: var(--fw-strong) var(--fs-sm)/20px var(--font-ui); }
+.bg3-seg { flex: 1; min-width: 0; display: flex; box-sizing: border-box; height: 48px; padding: 4px; border-radius: 15px; background: var(--field); }
+.bg3-seg svg { display: block; width: 17px; height: 17px; margin: 0 auto 1px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.bg3-seg span { display: block; line-height: 15px; }
+.bg3 .bg3-seg button { flex: 1 1 0; height: 40px; padding: 0 2px; border-radius: 11px; color: var(--muted-foreground); font: var(--fw-strong) var(--fs-sm)/22px var(--font-ui); transition: background-color 150ms, color 150ms; }
+.bg3 .bg3-seg button:hover { color: var(--x-ink); }
+.bg3 .bg3-seg button[aria-checked="true"] { background: var(--select); color: var(--select-ink); }
+.bg3 .bg3-seg button:disabled { opacity: .45; cursor: default; }
+.bg3-chips { flex: 1; min-width: 0; display: flex; gap: 4px; }
+.bg3 .bg3-chip { flex: 1 1 auto; min-width: 0; padding: 0 5px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: var(--h-md); border-radius: var(--r-full); background: var(--control); box-shadow: inset 0 0 0 1px var(--control-line); color: var(--muted-foreground); font: var(--fw-strong) var(--fs-sm)/26px var(--font-ui); }
+.bg3 .bg3-chip:hover:not(:disabled) { background: var(--control-hover); color: var(--x-ink); }
+.bg3 .bg3-pic[aria-pressed="true"] { background: var(--select); color: var(--select-ink); }
+.bg3 .bg3-pic { flex: 1 1 0; padding: 0; }
+.bg3 .bg3-pic:not([aria-pressed="true"]) { color: var(--foreground); }
+.bg3 .bg3-pic[data-tint]:not([aria-pressed="true"]) { color: var(--muted-foreground); opacity: .6; }
+.bg3 .bg3-pic[data-tint][aria-pressed="true"] { background: var(--control); box-shadow: inset 0 0 0 1.5px var(--c); color: var(--c); }
+.bg3-pic .dot { fill: currentColor; stroke: none; }
+.bg3 .bg3-pick .bg3-pic { flex: 0 0 34px; }
+.bg3-pic svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.bg3 .bg3-bar { flex: 0 0 1px; height: 16px; margin: 5px 2px; border-radius: 0; box-shadow: none; background: var(--control-line); }
+.bg3-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font: var(--fw-regular) var(--fs-sm)/20px var(--font-ui); }
+.bg3 .bg3-chip:disabled { opacity: .45; cursor: default; }
+.bg3-art { display: flex; gap: 8px; }
+.bg3-art canvas { flex: none; width: 62px; height: 60px; border-radius: var(--r-sm); background: #171717; }
+.bg3-art > div { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.bg3-art .bg3-chips { flex: none; }
+.bg3 [hidden] { display: none !important; }
+.bg3-pick { display: flex; align-items: center; gap: 4px; }
+.bg3-pick > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--fw-regular) var(--fs-sm)/20px var(--font-ui); }
+.bg3 .bg3-pick .bg3-more, .bg3 .bg3-row .bg3-more { height: var(--h-md); line-height: 26px; }
+.bg3 .bg3-wide { flex: 1; }
+.bg3-det > summary { list-style: none; cursor: pointer; height: 22px; color: var(--muted-foreground); font: var(--fw-strong) var(--fs-sm)/22px var(--font-ui); }
+.bg3-det > summary::-webkit-details-marker { display: none; }
+.bg3-det > summary::before { content: ''; display: inline-block; width: 5px; height: 5px; margin: 0 8px 2px 2px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform 150ms; }
+.bg3-det[open] > summary::before { transform: rotate(45deg); }
+.bg3-det > summary:hover { color: var(--foreground); }
+.bg3-det > * + * { margin-top: 8px; }
+.bg3 .bg3-open { display: flex; align-items: center; justify-content: center; gap: 7px; height: var(--h-lg); border-radius: var(--r-full); background: rgba(76, 196, 121, .16); box-shadow: inset 0 0 0 1px var(--primary); color: var(--foreground); font: var(--fw-strong) var(--fs-md)/32px var(--font-ui); transition: background 120ms; }
+.bg3 .bg3-open:hover { background: rgba(76, 196, 121, .3); }
+.bg3-open svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bg3 input[type="range"]:disabled { opacity: .4; cursor: default; }
+.bg3 .slider-row { margin: 0; }
+.bg3 .slider-row > output { cursor: default; font-size: var(--fs-sm); }
+
+.bg3-note { min-height: 14px; margin: 0; color: var(--muted-foreground); font: var(--fw-regular) var(--fs-xs)/14px var(--font-ui); }
+.bg3-end { display: flex; gap: 6px; margin-top: 2px; }
+.bg3 .bg3-more { flex: 0 0 auto; height: var(--h-lg); padding: 0 10px; border-radius: var(--r-full); background: var(--control); box-shadow: inset 0 0 0 1px var(--control-line); font: var(--fw-strong) var(--fs-sm)/32px var(--font-ui); }
+.bg3 .bg3-more:hover { background: var(--control-hover); }
+.bg3 .bg3-more[hidden] { display: none; }
+.bg3 .bg3-go { flex: 1; min-width: 0; height: var(--h-lg); border-radius: var(--r-full); background: var(--primary); color: var(--primary-foreground); font: var(--fw-strong) var(--fs-md)/32px var(--font-ui); transition: background 120ms, transform 120ms; }
+.bg3 .bg3-go:hover { background: var(--commit-hover); }
+.bg3 .bg3-mock { flex: 1.25; background: #64d5f0; color: #1f1e1d; }
+.bg3 .bg3-mock:hover { background: #8be3f8; }
+.bg3 .bg3-extra { margin-top: 0; }
+.bg3 .bg3-extra .bg3-more { flex: 1; }
+.bg3[data-big] .bg3-extra { margin-top: 0; padding-top: 0; }
+.bg3 .bg3-go:active { transform: translateY(1px); }
+
+/* --- Cửa sổ lớn --- */
+.g3-body { margin: 0; height: 100vh; overflow: hidden; background: #1e1e1e; color: var(--foreground); user-select: none; }
+.bg3[data-big] { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 0; height: calc(100vh - 28px); }
+.bg3[data-big] .bg3-main { min-height: 0; padding: 12px; }
+.bg3[data-big] .bg3-stage { flex: 1; min-height: 0; }
+.bg3[data-big] .bg3-canvas { position: absolute; inset: 0; }
+.bg3[data-big] .bg3-ball { width: 96px; height: 96px; right: 10px; top: 10px; }
+.bg3[data-big] .bg3-float { left: 10px; top: 10px; }
+.bg3[data-big] .bg3-side { box-sizing: border-box; min-height: 0; overflow-y: auto; padding: 12px; background: #2b2b2b; border-left: 1px solid #3a3a3a; }
+.bg3[data-big] .bg3-side > * { flex: none; }
+.bg3[data-big] .bg3-end:not(.bg3-extra) { margin-top: auto; padding-top: 10px; }
+.g3-status { box-sizing: border-box; height: 28px; padding: 0 14px; background: #252525; border-top: 1px solid #3a3a3a; color: var(--muted-foreground); font: var(--fw-regular) var(--fs-sm)/27px var(--font-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g3-status.is-error { color: #ffb4a6; }

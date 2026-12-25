@@ -11,7 +11,7 @@ const core = read('src/app/js/card-layout.js');
 const ui = read('src/app/js/card-layout-ui.js');
 
 const cards = Array.from(html.matchAll(/\bdata-card="([^"]+)"/g), (m) => m[1]);
-assert.deepEqual(cards, ['retouch', 'brush', 'rim', 'color', 'ab-create', 'layout-grid', 'doc', 'perspective', 'watermark', 'qr', 'align', 'super-icon', 'type', 'font-lab']);
+assert.deepEqual(cards, ['retouch', 'brush', 'rim', 'color', 'ab-create', 'layout-grid', 'doc', 'box-grid', 'perspective', 'watermark', 'qr', 'align', 'super-icon', 'type', 'font-lab']);
 const names = /var NAMES = \{([\s\S]*?)\};/.exec(core)[1];
 for (const id of cards) assert.match(names, new RegExp("'" + id + "': '"), 'Card có tên: ' + id);
 

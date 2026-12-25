@@ -9,7 +9,7 @@ const html = read('src/app/index.html');
 const manifest = read('src/CSXS/manifest.xml');
 assert.match(manifest, /<Menu>SCCTLM_Foto<\/Menu>/);
 assert.match(manifest, /<Size><Height>580<\/Height><Width>320<\/Width><\/Size>/);
-assert.equal((manifest.match(/\.\/icons\/icon\.png/g) || []).length, 8);
+assert.equal((manifest.match(/\.\/icons\/icon\.png/g) || []).length, 12);
 // The GitHub updater compares release tags with the panel Version; bundle, panel and perspective window must agree.
 const bundleVersion = /ExtensionBundleVersion="(\d+\.\d+\.\d+)"/.exec(manifest);
 const panelVersion = /<Extension Id="vn\.scctlm\.foto\.panel" Version="(\d+\.\d+\.\d+)"/.exec(manifest);

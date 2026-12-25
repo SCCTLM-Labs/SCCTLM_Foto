@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="css/layout-grid.css" type="text/css">
     <link rel="stylesheet" href="css/doc-panel.css" type="text/css">
     <link rel="stylesheet" href="css/perspective.css" type="text/css">
+    <link rel="stylesheet" href="css/box-grid.css" type="text/css">
     <link rel="stylesheet" href="css/exif-frame.css" type="text/css">
     <link rel="stylesheet" href="css/color-presets.css" type="text/css">
     <link rel="stylesheet" href="css/diagnostics.css" type="text/css">
@@ -349,7 +350,12 @@
 		</section>
 	</div>
 	<div class="tab-pane" role="tabpanel" data-tab="perspective" hidden>
-		<div class="persp" data-card="perspective">
+		<div class="subtabs" data-subtabs="perspective" role="tablist" aria-label="Mục Phối cảnh">
+			<button type="button" class="is-active" role="tab" data-sub="grid3d" aria-selected="true" title="Dựng lưới dẫn hướng trong không gian ba chiều">Lưới 3D</button>
+			<button type="button" role="tab" data-sub="warp" aria-selected="false" title="Nắn thẳng ảnh chụp góc rộng">Nắn ảnh</button>
+		</div>
+		<section class="group bg3" data-card="box-grid" data-sub-panel="grid3d" aria-label="Lưới 3D"></section>
+		<div class="persp" data-card="perspective" data-sub-panel="warp" hidden>
 			<div class="persp-head">
 				<div class="persp-doc" role="status"></div>
 				<div class="persp-head-actions">
@@ -533,6 +539,12 @@
 <script type="text/javascript" src="./js/perspective-geometry.js"></script>
 <script type="text/javascript" src="./js/perspective-preview.js"></script>
 <script type="text/javascript" src="./js/perspective-tab.js"></script>
+<script type="text/javascript" src="./js/box-grid-geometry.js"></script>
+<script type="text/javascript" src="./js/box-grid-free.js"></script>
+<script type="text/javascript" src="./js/box-grid-surface.js"></script>
+<script type="text/javascript" src="./js/box-grid-mockup.js"></script>
+<script type="text/javascript" src="./js/box-grid-photo.js"></script>
+<script type="text/javascript" src="./js/box-grid-tab.js"></script>
 <script type="text/javascript" src="./js/exif-frame-fields.js"></script>
 <script type="text/javascript" src="./js/exif-frame-layout.js"></script>
 <script type="text/javascript" src="./js/exif-frame-compose.js"></script>
