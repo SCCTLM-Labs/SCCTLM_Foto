@@ -26,13 +26,13 @@ fs.rmSync(uxpOut, { recursive: true, force: true });
 fs.cpSync(path.join(root, 'uxp'), uxpOut, { recursive: true });
 fs.cpSync(path.join(root, 'src', 'icons'), path.join(uxpOut, 'icons'), { recursive: true });
 
-// 2. Copy shared UI/assets from src/app/ (excluding CEP-only jsx/ and loader.jsx)
+// 2. Copy shared UI/assets from src/app/ (excluding CEP-only jsx/, loader.jsx and the Windows font scanner)
 const appOut = path.join(uxpOut, 'app');
 fs.cpSync(path.join(root, 'src', 'app'), appOut, {
   recursive: true,
   filter: (src) => {
     const rel = path.relative(path.join(root, 'src', 'app'), src).split(path.sep).join('/');
-    if (rel === 'jsx' || rel.startsWith('jsx/') || rel === 'loader.jsx') return false;
+    if (rel === 'jsx' || rel.startsWith('jsx/') || rel === 'loader.jsx' || /\.exe$/i.test(rel)) return false;
     return true;
   }
 });

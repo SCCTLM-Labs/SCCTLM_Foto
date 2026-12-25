@@ -1,0 +1,7 @@
+/* Card dùng chung với SCCTLM_Vector: mỗi card là một iframe, js/fill-height.js kéo cao hết phần panel còn trống. */
+.sv-card { margin: 0; padding: 0; border: 0; background: transparent; }
+.sv-frame { display: block; width: 100%; height: 240px; border: 0; background: transparent; }
+/* Tab xếp chồng: các card cách nhau, thanh mục dính trên đầu khi cuộn. */
+.tab-pane[data-stack] > .sv-card { margin-bottom: 8px; }
+.tab-pane[data-stack] > .subtabs { position: sticky; top: 0; z-index: 5; }
+body.lay-dragging .sv-frame { pointer-events: none; }

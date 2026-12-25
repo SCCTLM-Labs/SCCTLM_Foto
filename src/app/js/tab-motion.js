@@ -16,6 +16,8 @@
     var SPARK = 'M12 7.6l1.1 3.3 3.3 1.1-3.3 1.1L12 16.4l-1.1-3.3L7.6 12l3.3-1.1z';
     var NEEDLE = 'M15.2 8.8l-1.7 4.7-4.7 1.7 1.7-4.7z';
 
+    var WRENCH = 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z';
+
     var ICONS = {
         retouch: {
             o: '<path class="ti-shape" d="' + SQ + '" ' + A + '/><path class="ti-detail" d="' + SPARK + '" ' + A + '/>',
@@ -32,6 +34,14 @@
         frame: {
             o: '<path class="ti-shape" d="' + SQ + '" ' + A + '/><path class="ti-detail" d="M6.8 16.4l3.4-4.2 2.6 3 1.7-1.9 2.7 3.1" ' + A + '/>',
             f: '<path class="ti-shape" d="' + SQ + '" ' + F + '/><path class="ti-detail" d="M6.8 16.4l3.4-4.2 2.6 3 1.7-1.9 2.7 3.1" ' + K + '/>'
+        },
+        tools: {
+            o: '<path class="ti-shape" d="' + WRENCH + '" ' + A + '/>',
+            f: '<path class="ti-shape" d="' + WRENCH + '" ' + F + '/>'
+        },
+        font: {
+            o: '<path class="ti-shape" d="' + SQ + '" ' + A + '/><path class="ti-detail" d="M8.4 16.2 12 7.8l3.6 8.4M9.7 13.4h4.6" ' + A + '/>',
+            f: '<path class="ti-shape" d="' + SQ + '" ' + F + '/><path class="ti-detail" d="M8.4 16.2 12 7.8l3.6 8.4M9.7 13.4h4.6" ' + K + '/>'
         },
         explore: {
             o: '<circle class="ti-shape" cx="12" cy="12" r="8.6" ' + A + '/><path class="ti-detail" d="' + NEEDLE + '" ' + A + '/>',

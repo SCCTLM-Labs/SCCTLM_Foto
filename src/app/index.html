@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="css/diagnostics.css" type="text/css">
     <link rel="stylesheet" href="css/button-flow.css" type="text/css">
     <link rel="stylesheet" href="css/card-layout.css" type="text/css">
+    <link rel="stylesheet" href="css/sv-cards.css" type="text/css">
     <link rel="stylesheet" href="css/ui-theme.css" type="text/css">
     <link rel="stylesheet" href="css/app-settings.css" type="text/css">
     <link rel="stylesheet" href="css/focus-ring.css" type="text/css">
@@ -44,6 +45,8 @@
 		<button class="tab-button" role="tab" data-tab="artboard" data-color="#5cd2ef" aria-selected="false"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" x2="2" y1="6" y2="6"/><line x1="22" x2="2" y1="18" y2="18"/><line x1="6" x2="6" y1="2" y2="22"/><line x1="18" x2="18" y1="2" y2="22"/></svg><span class="tab-label">Artboard</span></button>
 		<button class="tab-button" role="tab" data-tab="perspective" data-color="#d88bf0" aria-selected="false"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span class="tab-label">Phối cảnh</span></button>
 		<button class="tab-button" role="tab" data-tab="frame" data-color="#ee8b78" aria-selected="false"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><span class="tab-label">Watermark</span></button>
+		<button class="tab-button" role="tab" data-tab="tools" data-color="#f2c94c" aria-selected="false"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span class="tab-label">Công cụ</span></button>
+		<button class="tab-button" role="tab" data-tab="font" data-color="#a8adb7" aria-selected="false"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 12 4l8 16M7 14h10"/></svg><span class="tab-label">Font</span></button>
 	</nav>
 	<div class="tab-pane" role="tabpanel" data-tab="retouch">
 		<section class="group group-retouch" data-card="retouch" aria-label="Retouch">
@@ -478,8 +481,23 @@
 					</div>
 			</div>
 	</div>
-	</div>
+	<div class="tab-pane" role="tabpanel" data-tab="tools" data-stack hidden>
+		<div class="subtabs" data-subtabs="tools" role="tablist" aria-label="Mục Công cụ">
+			<button type="button" class="is-active" role="tab" data-sub="qr" aria-selected="true" title="Tạo mã QR vector, có logo ở giữa">QR Code</button>
+			<button type="button" role="tab" data-sub="align" aria-selected="false" title="Căn và phân bố layer">Căn chỉnh</button>
+			<button type="button" role="tab" data-sub="icon" aria-selected="false" title="Bo hình theo siêu elip, tạo icon cỡ chuẩn">Super Icon</button>
 		</div>
+		<section class="sv-card" data-card="qr" data-sub-panel="qr" aria-label="QR Code"><iframe class="sv-frame" title="QR Code" data-src="sv/qr.html" data-auto="height"></iframe></section>
+		<section class="sv-card" data-card="align" data-sub-panel="align" aria-label="Căn chỉnh"><iframe class="sv-frame" title="Căn chỉnh" data-src="sv/align.html" data-auto="height"></iframe></section>
+		<section class="sv-card" data-card="super-icon" data-sub-panel="icon" aria-label="Super Icon"><iframe class="sv-frame" title="Super Icon" data-src="sv/icon.html" data-auto="height"></iframe></section>
+	</div>
+	<div class="tab-pane" role="tabpanel" data-tab="font" hidden>
+		<div class="subtabs" data-subtabs="font" role="tablist" aria-label="Mục Font">
+			<button type="button" class="is-active" role="tab" data-sub="type" aria-selected="true" title="Định dạng, kiểu OpenType, glyph và đổi nhanh chữ số">Chữ</button>
+			<button type="button" role="tab" data-sub="lab" aria-selected="false" title="Kho font: tìm, gắn nhãn, thay font">Font Lab</button>
+		</div>
+		<section class="sv-card" data-card="type" data-sub-panel="type" aria-label="Chữ"><iframe class="sv-frame" title="Chữ" data-src="sv/type.html" data-fill="height"></iframe></section>
+		<section class="sv-card" data-card="font-lab" data-sub-panel="lab" aria-label="Font Lab"><iframe class="sv-frame" id="sv-font-lab" title="Font Lab" data-src="sv/font-lab/panel.html" data-fill="height"></iframe></section>
 	</div>
 	<div class="panel-toast" hidden>
 		<div class="panel-status" role="status"></div>
@@ -544,6 +562,7 @@
 <script type="text/javascript" src="./js/button-flow.js"></script>
 <script type="text/javascript" src="./js/card-layout.js"></script>
 <script type="text/javascript" src="./js/card-layout-ui.js"></script>
+<script type="text/javascript" src="./js/sv-cards.js"></script>
 <script type="text/javascript" src="./js/app-settings-data.js"></script>
 <script type="text/javascript" src="./js/app-settings.js"></script>
 <script type="text/javascript" src="./js/panel.js"></script>

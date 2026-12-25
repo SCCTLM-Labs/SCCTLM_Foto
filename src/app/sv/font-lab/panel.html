@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Font Lab</title>
+<link rel="stylesheet" href="font-lab.css">
+</head>
+<body class="embed">
+<!-- File tự tạo bởi font-lab/tools/dong-bo.js từ demo/index.html. Không sửa ở đây. -->
+<div class="panel" id="panel">
+  <div class="card lab" id="labCard">
+  <div class="lab-head"><div class="seg" id="subnav">
+    <button data-v="lib" class="on">Thư viện</button>
+    <button data-v="doc">Trong file</button>
+    <button data-v="cmp">So sánh <span id="pinCount"></span></button>
+  </div><button class="icon-btn" id="menuBtn" title="Menu: nhãn, nhập/xuất, sao lưu"><svg viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h10"/></svg></button></div>
+
+  <!-- ---- Thư viện ---- -->
+  <div class="view on" id="v-lib">
+    <div class="stage-box" id="stage">
+      <select class="stage-style" id="stageStyle" title="Kiểu chữ"></select>
+      <div class="stage-tr">
+        <button class="stage-btn" id="stagePin" title="Ghim để so sánh"><svg viewBox="0 0 16 16"><path d="M6 2h4l-.5 4 2.5 2.5H4L6.5 6zM8 8.5V14"/></svg></button>
+        <button class="stage-btn" id="stageStar" aria-pressed="false" title="Thêm vào Yêu thích"><svg viewBox="0 0 16 16"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg></button>
+        <button class="stage-btn tag" id="stageTag" title="Gắn nhãn"><svg viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.4"/></svg></button>
+        <button class="stage-apply" id="stageApply" title="Áp vào chữ đang chọn">Áp</button>
+      </div>
+      <div class="stage-text" id="stageText"></div>
+      <div class="stage-bl" id="stageInfo"></div>
+      <div class="stage-br" id="stageBadges"></div>
+    </div>
+    <div class="field-row">
+      <div class="search-wrap" id="searchWrap">
+        <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+        <input class="pill-input" id="q" placeholder="Tìm tên, tên gọi khác, nhãn…" autocomplete="off">
+        <button class="clear" id="qClear" title="Xoá">✕</button>
+      </div>
+      <button class="icon-btn" data-ime="q" title="Gõ tiếng Việt / tiếng Trung (tránh lỗi IME trong panel)"><svg viewBox="0 0 16 16"><rect x="1.5" y="4" width="13" height="8.5" rx="1.5"/><path d="M4 7h.01M6.5 7h.01M9 7h.01M11.5 7h.01M5 10h6"/></svg></button>
+      <button class="icon-btn" id="filterBtn" title="Mở rộng bộ lọc (chế độ khớp, Smart tag, quản lý nhãn)"><svg viewBox="0 0 16 16"><path d="M2 3.5h12L9.5 9v3.5l-3 1.5V9z"/></svg></button>
+    </div>
+
+    <div class="strip-wrap" id="stripWrap"><div class="strip" id="strip"></div></div>
+    <div class="card tight" id="filterCard" style="display:none">
+      <div class="lbl">Hệ chữ <span class="sp"></span><span class="hint" style="text-transform:none;letter-spacing:0;font-weight:400">bấm: cần có → loại trừ → tắt</span></div>
+      <div class="chips" id="scriptChips"></div>
+      <div class="lbl">Nhãn <span class="sp"></span><button class="link" id="manageTags">Quản lý</button></div>
+      <div class="chips" id="tagChips"></div>
+      <div class="lbl" id="smartLbl">Smart tag</div>
+      <div class="chips" id="smartChips"></div>
+      <div class="filter-foot">
+        <div class="seg sm" id="matchSeg" title="Các nhãn 'cần có' phải khớp tất cả hay chỉ cần một">
+          <button data-m="all" class="on">Có tất cả</button><button data-m="any">Có bất kỳ</button>
+        </div>
+        <button class="btn sm" id="saveSmart" title="Lưu bộ lọc hiện tại thành Smart tag">Lưu</button>
+        <button class="btn sm" id="clearFilter">Xoá lọc</button>
+      </div>
+    </div>
+
+    <div class="count-row">
+      <span><b id="countShown">0</b> / <span id="countAll">0</span> font</span>
+      <span class="sp"></span>
+      <select class="select-pill" id="sort">
+        <option value="name">Tên A → Z</option>
+        <option value="new">Mới cài</option>
+        <option value="recent">Dùng gần đây</option>
+        <option value="used">Hay dùng</option>
+      </select>
+    </div>
+    <div class="scan" id="scan" title="Đang dò hệ chữ (Việt, 中, 日…)"><i></i></div>
+
+    <div class="list" id="list"><div class="list-inner" id="listInner"></div></div>
+
+    <div class="preview-bar">
+      <div class="field-row">
+        <input class="pill-input plain" id="previewText" maxlength="60" placeholder="Gõ chữ để xem trước (tối đa 60)">
+        <button class="icon-btn" data-ime="previewText" title="Gõ tiếng Việt / tiếng Trung"><svg viewBox="0 0 16 16"><rect x="1.5" y="4" width="13" height="8.5" rx="1.5"/><path d="M4 7h.01M6.5 7h.01M9 7h.01M11.5 7h.01M5 10h6"/></svg></button>
+      </div>
+      <div class="slider-row"><span class="k">Cỡ chữ</span><input type="range" id="size" min="11" max="44" value="18"><input class="val" id="sizeVal" value="18 px"></div>
+    </div>
+  </div>
+
+  <!-- ---- Trong file ---- -->
+  <div class="view" id="v-doc">
+    <div class="card">
+      <div class="lbl">Font trong tài liệu <span class="sp"></span><button class="link" id="docRefresh">Quét lại</button></div>
+      <div class="doc-list" id="docList"></div>
+      <div class="hint" id="docHint"></div>
+    </div>
+    <div class="card replace-box">
+      <div class="lbl">Thay hàng loạt</div>
+      <input class="pill-input plain" id="repFrom" readonly placeholder="Chọn font cần thay ở danh sách trên">
+      <div class="arrow">↓</div>
+      <input class="pill-input plain" id="repTo" placeholder="Gõ để tìm font thay thế…" autocomplete="off">
+      <div class="suggest" id="repSuggest"></div>
+      <button class="btn primary" id="repGo" disabled>Thay font</button>
+    </div>
+  </div>
+
+  <!-- ---- So sánh ---- -->
+  <div class="view" id="v-cmp">
+    <div class="cmp-empty"><span class="pin-ico"><svg viewBox="0 0 16 16"><path d="M6 2h4l-.5 4 2.5 2.5H4L6.5 6zM8 8.5V14"/></svg></span><b>Chưa ghim font nào</b><span class="hint">Ở Thư viện, bấm đinh ghim trên khung xem trước hoặc ở cuối dòng font. Ghim được cả họ hoặc từng kiểu, tối đa 4.</span>
+      <button class="btn commit" id="cmpFavs">Ghim font Yêu thích</button><button class="btn" id="cmpLib">Mở Thư viện</button></div>
+    <div class="cmp-list" id="cmpList"></div>
+    <div class="field-row cmp-ctl"><input class="pill-input plain" id="cmpText" maxlength="60" placeholder="Gõ câu để so sánh (tối đa 60)" aria-label="Câu để so sánh">
+      <button class="icon-btn" data-ime="cmpText" title="Gõ tiếng Việt / tiếng Trung"><svg viewBox="0 0 16 16"><rect x="1.5" y="4" width="13" height="8.5" rx="1.5"/><path d="M4 7h.01M6.5 7h.01M9 7h.01M11.5 7h.01M5 10h6"/></svg></button></div>
+    <div class="seg sm cmp-ctl" id="cmpFit" role="group" aria-label="Canh cỡ chữ"><button data-fit="eye" title="Chữ thường của mọi font cao bằng nhau, dễ so dáng chữ">Bằng mắt</button><button data-fit="px" title="Mọi font cùng một cỡ px, đúng như khi áp vào file">Cùng px</button></div>
+    <div class="slider-row cmp-ctl"><span class="k">Cỡ chữ</span><input type="range" id="cmpSize" min="14" max="72" value="30"><input class="val" id="cmpSizeVal" value="30 px"></div>
+  </div>
+  </div>
+
+  <div class="status" id="status"><span class="sync-dot"></span><span id="statusText">Sẵn sàng</span><span class="sp"></span><span class="hint" id="revText"></span></div>
+
+  <!-- Thanh chọn nhiều -->
+  <div class="batch" id="batch">
+    <div class="top"><span>Đã chọn <b id="batchN">0</b> font</span><span class="sp"></span><button class="btn sm" id="batchClear">Bỏ chọn</button></div>
+    <div class="lbl">Nhãn chung (bấm để gỡ)</div>
+    <div class="chips" id="batchTags"></div>
+    <div class="chips" id="batchAdd"></div>
+    <div class="field-row">
+      <input class="pill-input plain" id="batchInput" placeholder="Nhãn mới…">
+      <button class="btn commit" id="batchAddBtn">Thêm</button>
+    </div>
+  </div>
+
+  <div class="menu" id="ctx"></div><div class="menu" id="tagMenu" role="dialog" aria-label="Gắn nhãn font" tabindex="-1"></div>
+  <div class="menu" id="mainMenu"></div>
+  <div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+</div>
+
+<script>
+  // Trang này nằm trong iframe của panel: mượn cầu nối CEP của trang cha TRƯỚC khi nạp CSInterface.js
+  try { if (!window.__adobe_cep__ && window.parent.__adobe_cep__) window.__adobe_cep__ = window.parent.__adobe_cep__; } catch (e) {}
+  window.FONT_LAB_EMBED = true;
+  // Demo trình duyệt: trang demo đặt sẵn đường dẫn host giả ở cửa sổ cha. Trong Illustrator / Photoshop không có.
+  var flMock = null;
+  try { flMock = window.parent.FONT_LAB_MOCK; } catch (e) {}
+  if (flMock) { window.FONT_INDEX_URL = flMock.index; document.write('<script src="' + flMock.host + '"><\/script>'); }
+</script>
+<script src="../lib/CSInterface.js"></script>
+<script>if (!window.FONT_INDEX_URL) document.write('<script src="font-bridge.js"><\/script>');</script>
+<script>
+  if (window.FontHost) document.write('<script src="font-lab.js"><\/script>');
+  else document.body.innerHTML = '<div class="load-error">Font Lab cần chạy trong Illustrator / Photoshop, panel có bật Node.js.</div>';
+</script>
+</body>
+</html>

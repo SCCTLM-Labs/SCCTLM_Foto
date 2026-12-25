@@ -22,7 +22,7 @@ const P = window.scctlmFotoPerspective;
 
 // 1. Main panel tab button & compact launcher pane exist without Beta veil
 const tabs = [...html.matchAll(/<button class="tab-button[^"]*" role="tab" data-tab="([a-z]+)"/g)].map((m) => m[1]);
-assert.deepEqual(tabs, ['retouch', 'artboard', 'perspective', 'frame'], 'tab order');
+assert.deepEqual(tabs, ['retouch', 'artboard', 'perspective', 'frame', 'tools', 'font'], 'tab order');
 assert.equal((html.match(/<div class="tab-pane" role="tabpanel" data-tab="perspective" hidden>/g) || []).length, 1, 'one hidden pane');
 const pane = html.slice(html.indexOf('data-tab="perspective" hidden>'), html.indexOf('data-tab="frame" hidden>'));
 assert.doesNotMatch(pane, /persp-beta-veil|is-beta/, 'Beta lock veil removed');

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!-- Tạo bởi dong-bo-ui/chep-sang-sf.js từ SCCTLM_Vector, không sửa tay -->
+<html lang="vi" data-app="sv">
+<head>
+  <meta charset="utf-8">
+  <title>Super Icon</title>
+  <link rel="stylesheet" href="panel.css">
+  <link rel="stylesheet" href="superellipse.css">
+  <link rel="stylesheet" href="line-lab.css">
+  <link rel="stylesheet" href="layout-tweaks.css">
+  <link rel="stylesheet" href="ui-standard.css">
+  <link rel="stylesheet" href="btn-flow.css">
+  <link rel="stylesheet" href="layout.css">
+  <link rel="stylesheet" href="qr.css">
+  <link rel="stylesheet" href="font-tab.css">
+  <link rel="stylesheet" href="type-panel.css">
+  <link rel="stylesheet" href="ui-theme.css">
+  <link rel="stylesheet" href="frame.css">
+  <script src="frame.js"></script>
+</head>
+<body class="std-v2" data-tab="typelab">
+  <section data-pane="typelab" class="offset-lab-card se-card" id="se-card" data-card="super-icon">
+    <div class="lnl-head se-head">
+      <div class="offset-header" title="Super Icon · bo hình theo siêu elip (superellipse) |x|ⁿ + |y|ⁿ = 1, tạo icon cỡ chuẩn Apple. n = 3 là đường cong logo Xiaomi 2021 (Kenya Hara)">Super Icon</div>
+      <div class="offset-joins-toggle lnl-seg se-seg" id="se-mode" role="radiogroup" aria-label="Kiểu siêu elip">
+        <button type="button" class="lnl-join-btn se-seg-btn on" data-mode="whole" role="radio" aria-checked="true" title="Toàn khối: cả hình là một siêu elip vừa khít khung">Toàn khối</button>
+        <button type="button" class="lnl-join-btn se-seg-btn" data-mode="corner" role="radio" aria-checked="false" title="Góc siêu elip: giữ cạnh thẳng, chỉ bo các góc theo siêu elip">Góc</button>
+      </div>
+      <button type="button" class="lnl-icon-btn se-help-btn" id="se-help-btn" aria-expanded="false" aria-controls="se-help" title="Cách dùng">?</button>
+    </div>
+    <div class="se-help" id="se-help" hidden>
+      <p><b>|x|<sup>n</sup> + |y|<sup>n</sup> = 1.</b> n = 2 là elip, n càng lớn càng vuông (squircle), n = 1 là hình thoi, n &lt; 1 thành hình sao lõm.</p>
+      <p>Chọn một hoặc nhiều path (cả trong group) rồi chỉnh. Hình được sửa tại chỗ nên giữ nguyên màu, viền, hiệu ứng, layer.</p>
+      <p><b>Toàn khối</b>: cả hình là một siêu elip. <b>Góc</b>: hình chữ nhật có góc bo theo siêu elip, bán kính tính theo % cạnh ngắn.</p>
+      <p>Hình đã tạo sửa lại được: chọn lại là panel đọc ra n cũ. <b>Khôi phục</b> đưa về hình gốc, kể cả sau khi đã di chuyển hay co giãn.</p>
+      <p>Xem trực tiếp (chấm xanh): mỗi lần đổi thông số là một bước Ctrl+Z. Tắt đi nếu chỉ muốn áp dụng khi bấm nút / Enter. Lăn chuột trên khung xem trước để chỉnh n (Shift: từng 0,01).</p>
+    </div>
+
+    <div class="se-stage" id="se-stage" title="Lăn chuột: chỉnh n · Shift + lăn: từng 0,01">
+      <canvas id="se-canvas" aria-label="Bản xem trước siêu elip"></canvas>
+      <span class="se-stage-n">n <b id="se-stage-n">3.00</b></span>
+      <span class="se-stage-pts" id="se-stage-pts"></span>
+      <span class="se-stage-meta" id="se-stage-meta"></span>
+    </div>
+
+    <div class="se-presets" id="se-presets" role="group" aria-label="Giá trị n nhanh"></div>
+    <div class="se-icon-row" title="Tạo siêu elip mới theo cỡ icon chuẩn Apple, giữa artboard đang chọn (1 px = 1 pt). Dùng n và kiểu đang chọn">
+      <span class="offset-label lnl-label">Icon Apple</span>
+      <select id="se-icon-size" aria-label="Cỡ icon Apple">
+        <optgroup label="iOS / iPadOS">
+          <option value="1024" selected>1024 · App Store</option>
+          <option value="180">180 · iPhone @3x</option>
+          <option value="120">120 · iPhone @2x</option>
+          <option value="167">167 · iPad Pro</option>
+          <option value="152">152 · iPad</option>
+          <option value="87">87 · Settings</option>
+          <option value="80">80 · Spotlight</option>
+          <option value="60">60 · Notification</option>
+          <option value="1024,180,167,152,120,87,80,60,58,40">Bộ iOS · 10 cỡ</option>
+        </optgroup>
+        <optgroup label="macOS (thân icon trong khung)">
+          <option value="824">1024 · thân 824</option>
+          <option value="412">512 · thân 412</option>
+          <option value="206">256 · thân 206</option>
+          <option value="103">128 · thân 103</option>
+          <option value="824,412,206,103,52,26,13">Bộ macOS · 7 cỡ</option>
+        </optgroup>
+        <optgroup label="watchOS / visionOS">
+          <option value="1024">1024 · watchOS (n = 2)</option>
+          <option value="1024">1024 · visionOS</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="offset-slider-row se-row">
+      <label class="offset-label lnl-label" for="se-n-input">Giá trị n</label>
+      <input type="range" id="se-n-slider" class="offset-slider" min="0" max="1000" step="1" value="345" aria-label="Giá trị n">
+      <div class="offset-val-box se-val"><input type="text" id="se-n-input" class="se-val-input" inputmode="decimal" value="3" spellcheck="false" title="Gõ số (2,5) hoặc phân số (1/3), từ 0,2 đến 20"></div>
+    </div>
+    <div class="offset-slider-row se-row se-radius" id="se-radius-row" title="Bán kính góc, tính theo % cạnh ngắn (chỉ dùng cho kiểu Góc)">
+      <label class="offset-label lnl-label" for="se-r-input">Bán kính</label>
+      <input type="range" id="se-r-slider" class="offset-slider" min="0" max="50" step="1" value="50" aria-label="Bán kính góc">
+      <div class="offset-val-box se-val"><input type="number" id="se-r-input" class="offset-val-input" min="0" max="50" step="1" value="50"><span class="offset-unit">%</span></div>
+    </div>
+
+    <div class="se-opts">
+      <label class="offset-opt-label" title="Lần áp dụng đầu: để lại một bản sao hình gốc ngay bên dưới"><input type="checkbox" id="se-opt-keep"> Giữ gốc</label>
+      <label class="offset-opt-label" title="Giữ màu tô và viền của hình. Bỏ chọn: dùng tô/viền mặc định của tài liệu"><input type="checkbox" id="se-opt-inherit" checked> Giữ màu</label>
+      <label class="se-prec" title="Độ sát của đường Bezier với công thức: Thấp ít điểm neo, Cao sát nhất">Độ mịn
+        <select id="se-prec"><option value="low">Thấp</option><option value="std" selected>Chuẩn</option><option value="high">Cao</option></select>
+      </label>
+    </div>
+
+    <div class="lnl-apply-row se-actions">
+      <button type="button" id="se-restore" class="offset-apply-btn lnl-svg-btn se-restore" title="Đưa các hình đang chọn về hình gốc">Khôi phục</button>
+      <button type="button" id="se-apply" class="offset-apply-btn lnl-svg-btn se-apply" title="Áp dụng siêu elip lên hình đang chọn">Áp dụng</button>
+      <button type="button" id="se-icon-make" class="primary offset-apply-btn se-icon-make" title="Tạo siêu elip mới, không cần chọn hình">Tạo</button>
+    </div>
+    <div class="se-foot">
+      <button type="button" id="se-live" class="se-live on" aria-pressed="true" title="Xem trực tiếp trên artboard: mỗi lần đổi thông số là một bước Ctrl+Z"><span class="se-live-dot"></span>Trực tiếp</button>
+      <span id="se-status" class="se-status" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+  <script src="lib/CSInterface.js"></script>
+  <script src="bridge.js"></script>
+  <script src="btn-flow.js"></script>
+  <script src="seg-motion.js"></script>
+  <script src="jsx/superellipse-math.jsx"></script>
+  <script src="superellipse-panel.js"></script>
+  <script src="power-ux.js"></script>
+  <script src="fill-height.js"></script>
+</body>
+</html>

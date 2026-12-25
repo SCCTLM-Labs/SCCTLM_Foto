@@ -737,7 +737,7 @@ button:active {
     --tc: var(--tab-track);
     position: relative;
     display: inline-flex;
-    flex: 0 0 38px;
+    flex: 0 0 30px;
     align-items: center;
     justify-content: center;
     gap: 0;
@@ -755,12 +755,14 @@ button:active {
     cursor: pointer;
     transition: flex-grow var(--tab-dur) var(--tab-ease), padding var(--tab-dur) var(--tab-ease), background-color 150ms ease, color 200ms ease;
 }
-.tab-bar .tab-button.is-active { flex: 1 1 38px; padding: 0 10px; }
-.tab-bar.is-idle .tab-button { flex: 1 1 38px; }
+.tab-bar .tab-button.is-active { flex: 1 1 30px; padding: 0 8px; }
+.tab-bar.is-idle .tab-button { flex: 1 1 30px; }
 .tab-bar .tab-button[data-tab="retouch"] { color: #4cc479; }
 .tab-bar .tab-button[data-tab="artboard"] { color: #5cd2ef; }
 .tab-bar .tab-button[data-tab="perspective"] { color: #d88bf0; }
 .tab-bar .tab-button[data-tab="frame"] { color: #ee8b78; }
+.tab-bar .tab-button[data-tab="tools"] { color: #f2c94c; }
+.tab-bar .tab-button[data-tab="font"] { color: #a8adb7; }
 .tab-bar .tab-button[data-tab="explore"] { color: #b8ee8a; }
 .tab-bar .tab-button:not(.is-active):hover { --tc: var(--tab-track-hover); background: var(--tab-track-hover); }
 /* Chưa có pill (script chưa nạp): tab đang chọn tự tô nền màu của nó */
@@ -769,6 +771,8 @@ button:active {
 .tab-bar .tab-button[data-tab="artboard"] { --tc-on: #5cd2ef; }
 .tab-bar .tab-button[data-tab="perspective"] { --tc-on: #d88bf0; }
 .tab-bar .tab-button[data-tab="frame"] { --tc-on: #ee8b78; }
+.tab-bar .tab-button[data-tab="tools"] { --tc-on: #f2c94c; }
+.tab-bar .tab-button[data-tab="font"] { --tc-on: #a8adb7; }
 .tab-bar .tab-button[data-tab="explore"] { --tc-on: #b8ee8a; }
 .tab-bar .tab-button:focus { outline: none; }
 /* Chuột không vẽ viền focus; vòng focus bàn phím nằm ở css/focus-ring.css */
