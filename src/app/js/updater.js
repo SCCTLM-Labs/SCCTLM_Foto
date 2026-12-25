@@ -64,6 +64,16 @@
     }
   }
 
+  // Dấu giờ dựng của gói làm tay ("25/12 15h30"), rỗng ở bản phát hành chính thức
+  function installedBuild(appDir) {
+    try {
+      var meta = JSON.parse(fs.readFileSync(path.join(appDir, 'version.json'), 'utf8'));
+      return typeof meta.build === 'string' ? meta.build.slice(0, 24) : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
   // ---------- http ----------
   function getBuffer(target, opts) {
     opts = opts || {};
@@ -358,6 +368,7 @@
     findDuplicateInstall: findDuplicateInstall,
     dataDir: dataDir,
     installedVersion: installedVersion,
+    installedBuild: installedBuild,
     rmrf: rmrf
   };
 }(typeof window !== 'undefined' ? window : globalThis));

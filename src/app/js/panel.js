@@ -353,7 +353,8 @@
         release = info;
         var label = document.querySelector('.panel-version');
         var button = document.querySelector('.update-button');
-        if (label) label.textContent = current ? 'v' + String(current).replace(/^v/, '') : '';
+        var build = window.scctlmFotoUpdater && window.scctlmFotoUpdater.installedBuild ? window.scctlmFotoUpdater.installedBuild(base) : '';
+        if (label) label.textContent = current ? 'v' + String(current).replace(/^v/, '') + (build ? ' · ' + build : '') : '';
         if (!button) return;
         button.classList.toggle('has-update', !!info);
         button.title = info ? 'Có bản mới v' + info.version + ' — bấm để cập nhật' :

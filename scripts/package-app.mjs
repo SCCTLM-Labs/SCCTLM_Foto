@@ -25,6 +25,8 @@ fs.cpSync(path.join(root, 'src'), ext, { recursive: true });
 const versionFile = path.join(ext, 'app', 'version.json');
 const meta = JSON.parse(fs.readFileSync(versionFile, 'utf8'));
 meta.version = version;
+// Optional build stamp, shown next to the version in the panel. Tells a hand-made build from the official one.
+if (process.env.FOTO_BUILD) meta.build = process.env.FOTO_BUILD;
 fs.writeFileSync(versionFile, JSON.stringify(meta, null, 2) + '\n');
 
 const manifestFile = path.join(ext, 'CSXS', 'manifest.xml');
