@@ -2,6 +2,9 @@
 
 ## Chưa phát hành
 
+- **Cài đặt › Ủng hộ:** trang riêng, nút tim mở thẳng tới. Mỗi mã QR ghi rõ ủng hộ ai (Mạc Họa Kỳ, Hồng Đức Dev), có nút Chép số tài khoản. Trang Thông tin chia thành card như panel.
+- **Sửa lỗi không mở được Cài đặt** khi Windows tắt hiệu ứng chuyển động.
+- **Photoshop 2022:** ẩn đúng Snap to Glyph và ô Xoay ở tab Font (panel cũ không hiểu `:has()`).
 - **Phối cảnh › Lưới 3D:** dựng lưới dẫn hướng khớp với ảnh rồi vẽ vào Photoshop bằng nét vector, sửa lại được. Năm kiểu: Tự do, Mặt cong, Góc, Xoay máy, Kẻ vạch; tự dò từ ảnh; có cửa sổ lớn riêng `vn.scctlm.foto.grid3d` (cần cài lại bằng bộ cài và mở lại Photoshop).
 - **Lưới 3D › Tạo khung mockup:** tạo Smart Object ôm theo mặt bàn, tường, trụ hoặc cầu; mở ruột ra là tờ phẳng để đặt logo, ảnh.
 - **Tab Công cụ:** QR Code, Căn chỉnh, Super Icon. **Tab Font:** Chữ và Font Lab. Chép từ SCCTLM Vector sang `src/app/sv/`, kết quả là layer của Photoshop. Font Lab quét font bằng `font-scan.exe` (chỉ Windows, bản UXP không kèm).
