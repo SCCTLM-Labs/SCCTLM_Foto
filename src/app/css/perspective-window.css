@@ -402,6 +402,10 @@
     transition: background 120ms, border-color 120ms;
 }
 .pw-radio-item:hover { background: #313131; }
+/* Photoshop 2022 (Chromium 88) không hiểu :has(): hai dòng này giữ phần chữ sáng, mờ đúng trạng thái */
+.pw-radio-item input:checked + span { color: #ffffff; }
+.pw-radio-item input:disabled + span { opacity: .45; }
+.pw-radio-item:has(input:disabled) span { opacity: 1; }
 .pw-radio-item:has(input:disabled) { opacity: .45; cursor: default; }
 .pw-radio-item:has(input:checked) {
     background: #26362d;
