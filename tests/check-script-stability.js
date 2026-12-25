@@ -8,7 +8,7 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const html = read('src/app/index.html');
 const manifest = read('src/CSXS/manifest.xml');
 assert.match(manifest, /<Menu>SCCTLM_Foto<\/Menu>/);
-assert.match(manifest, /<Size><Height>580<\/Height><Width>300<\/Width><\/Size>/);
+assert.match(manifest, /<Size><Height>580<\/Height><Width>320<\/Width><\/Size>/);
 assert.equal((manifest.match(/\.\/icons\/icon\.png/g) || []).length, 8);
 // The GitHub updater compares release tags with the panel Version; bundle, panel and perspective window must agree.
 const bundleVersion = /ExtensionBundleVersion="(\d+\.\d+\.\d+)"/.exec(manifest);

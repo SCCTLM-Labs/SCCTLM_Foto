@@ -70,8 +70,8 @@
     }
 
     function pollSoon() {
-        var pane = document.querySelector('.tab-pane[data-tab="perspective"]');
-        if (!pane || pane.hidden) return;
+        var card = document.querySelector('[data-card="perspective"]');
+        if (!card || card.offsetParent === null) return;
         if (Date.now() - lastSync > POLL_MS) syncDoc(false);
     }
 
@@ -145,12 +145,7 @@
             });
         });
 
-        var tabButton = document.querySelector('.tab-button[data-tab="perspective"]');
-        if (tabButton) {
-            tabButton.addEventListener('click', function () {
-                setTimeout(function () { syncDoc(false); }, 0);
-            });
-        }
+        document.addEventListener('card-shown', function (event) { if (event.detail.card === 'perspective') syncDoc(false); });
         window.addEventListener('focus', pollSoon);
         root.addEventListener('mouseenter', pollSoon);
         refreshDocNote();

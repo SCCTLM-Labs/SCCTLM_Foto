@@ -3,7 +3,7 @@
     'use strict';
 
     var cs = new CSInterface();
-    var PANEL_MIN_WIDTH = 300;
+    var PANEL_MIN_WIDTH = 260;
     var ready = false;
     var busy = false;
     window.scctlmFotoIsBusy = function () { return busy; };
@@ -252,14 +252,11 @@
         });
     }
 
-    // Manifest size is only a default; Photoshop may remember an older, taller panel.
+    // Giữ nguyên chiều cao khung người dùng đang đặt: đổi theo nội dung làm panel co lại, không lấp hết cột panel.
+    // Photoshop nhớ bề rộng cũ của panel: chỉ nâng lên tối thiểu PANEL_MIN_WIDTH (khớp MinSize trong manifest)
     function fitHeight() {
-        if (!window.__adobe_cep__) return;
-        var panel = document.querySelector('.panel');
-        if (!panel) return;
-        var height = Math.ceil(panel.getBoundingClientRect().bottom + window.pageYOffset);
-        // Photoshop nhớ bề rộng cũ của panel: nâng lên tối thiểu PANEL_MIN_WIDTH (khớp MinSize trong manifest)
-        cs.resizeContent(Math.max(document.documentElement.clientWidth, PANEL_MIN_WIDTH), height);
+        if (!window.__adobe_cep__ || !window.innerHeight || window.innerWidth >= PANEL_MIN_WIDTH) return;
+        cs.resizeContent(PANEL_MIN_WIDTH, window.innerHeight);
     }
 
     // --- Cập nhật từ GitHub Release (logic trong js/github-updater.js) ---

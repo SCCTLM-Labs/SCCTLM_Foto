@@ -496,8 +496,7 @@
         });
         $('ab2-create').addEventListener('click', create);
 
-        var tabButton = document.querySelector('.tab-button[data-tab="artboard"]');
-        if (tabButton) tabButton.addEventListener('click', function () { setTimeout(drawStage, 0); });
+        document.addEventListener('card-shown', function (event) { if (event.detail.card === 'ab-create') drawStage(); });
         if (window.ResizeObserver) new ResizeObserver(drawStage).observe($('ab2-stage'));
 
         renderChips();

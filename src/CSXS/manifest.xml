@@ -36,9 +36,9 @@
                     <Type>Panel</Type>
                     <Menu>SCCTLM_Foto</Menu>
                     <Geometry>
-                        <Size><Height>580</Height><Width>300</Width></Size>
-                        <MaxSize><Height>2000</Height><Width>600</Width></MaxSize>
-                        <MinSize><Height>300</Height><Width>300</Width></MinSize>
+                        <Size><Height>580</Height><Width>320</Width></Size>
+                        <MaxSize><Height>2000</Height><Width>1200</Width></MaxSize>
+                        <MinSize><Height>300</Height><Width>260</Width></MinSize>
                     </Geometry>
                     <Icons>
                         <Icon Type="Normal">./icons/icon.png</Icon>

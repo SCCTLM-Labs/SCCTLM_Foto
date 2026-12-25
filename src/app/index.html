@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="css/color-presets.css" type="text/css">
     <link rel="stylesheet" href="css/diagnostics.css" type="text/css">
     <link rel="stylesheet" href="css/button-flow.css" type="text/css">
+    <link rel="stylesheet" href="css/card-layout.css" type="text/css">
     <link rel="stylesheet" href="css/focus-ring.css" type="text/css">
     <script type="text/javascript" src="./js/CSInterface.js"></script>
 
@@ -47,7 +48,7 @@
 		<button class="tab-button" role="tab" data-tab="explore" data-color="#b8ee8a" aria-selected="false"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg><span class="tab-label">Khám phá</span></button>
 	</nav>
 	<div class="tab-pane" role="tabpanel" data-tab="retouch">
-		<section class="group group-retouch" aria-label="Retouch">
+		<section class="group group-retouch" data-card="retouch" aria-label="Retouch">
 			<div class="section-title" role="button" tabindex="0" aria-expanded="true"><svg class="section-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>Retouch</div>
 			<button class="ba11 btn-primary" onclick="onClickButton('DS')" title="Làm da tự động với thiết lập đã lưu"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4c-1.1-.7-2.5-1-4-1-4.4 0-7 3.5-7 8v3c0 4 2.6 7 7 7 1.4 0 2.6-.3 3.6-1"/><path d="M8.5 10h.01M13.5 10h.01M9 16c1.3 1 2.7 1 4 0"/><path class="bf-twinkle" d="m18 3 1.2 3.8L23 8l-3.8 1.2L18 13l-1.2-3.8L13 8l3.8-1.2Z"/></svg><span>Làm da</span><em>v5.0</em></button>
 			<div class="action-grid">
@@ -77,7 +78,7 @@
 				<button onclick="doa('sfb')" title="Hoa văn chấm"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01"/></svg><span>Chấm</span></button>
 			</div>
 		</section>
-		<section class="group group-brush" aria-label="Brush Lab">
+		<section class="group group-brush" data-card="brush" aria-label="Brush Lab">
 			<div class="section-title" role="button" tabindex="0" aria-expanded="true"><svg class="section-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>Brush Lab<span class="brush-status" hidden title="Cọ đã thiết lập Pen Pressure"></span><button class="brush-gear" title="Thiết lập cọ: Shape Dynamics, Size / Angle / Roundness Jitter: Control = Pen Pressure" aria-label="Thiết lập cọ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
 			<div class="create-row">
 				<button class="create-btn" data-create="brush" title="Chạy Action Stroke Brush Path (tự nạp bộ Action nếu Photoshop chưa có)"><svg class="bf-act" viewBox="0 0 24 24" aria-hidden="true"><path class="bf-sweep" d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg><span>Tạo Brush</span></button>
@@ -94,7 +95,7 @@
 			<div class="brush-swatches"><button class="brush-swatch" data-color="#ff3b30" style="background:#ff3b30" title="#FF3B30" aria-label="Màu #FF3B30"></button><button class="brush-swatch" data-color="#ff9f2e" style="background:#ff9f2e" title="#FF9F2E" aria-label="Màu #FF9F2E"></button><button class="brush-swatch" data-color="#ffe14a" style="background:#ffe14a" title="#FFE14A" aria-label="Màu #FFE14A"></button><button class="brush-swatch" data-color="#34c759" style="background:#34c759" title="#34C759" aria-label="Màu #34C759"></button><button class="brush-swatch" data-color="#2f6bff" style="background:#2f6bff" title="#2F6BFF" aria-label="Màu #2F6BFF"></button><button class="brush-swatch" data-color="#a53bff" style="background:#a53bff" title="#A53BFF" aria-label="Màu #A53BFF"></button><button class="brush-swatch" data-color="#ff3fb4" style="background:#ff3fb4" title="#FF3FB4" aria-label="Màu #FF3FB4"></button><button class="brush-swatch" data-color="#1fc8ff" style="background:#1fc8ff" title="#1FC8FF" aria-label="Màu #1FC8FF"></button><button class="brush-swatch" data-color="#ffffff" style="background:#ffffff" title="#FFFFFF" aria-label="Màu #FFFFFF"></button></div>
 			<div class="slider-row"><svg class="slider-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg><span class="slider-label">Độ sáng</span><input type="range" class="brush-opacity" min="0" max="100" value="100" aria-label="Độ sáng nét cọ (Opacity)"><output class="brush-opacity-value">100%</output></div>
 		</section>
-		<section class="group group-rim" aria-label="Rim Light">
+		<section class="group group-rim" data-card="rim" aria-label="Rim Light">
 			<div class="section-title" role="button" tabindex="0" aria-expanded="true"><svg class="section-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>Rim Light<button class="rim-reset" hidden title="Đặt lại: màu trắng, độ sáng 100%" aria-label="Đặt lại Rim Light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div>
 			<div class="create-row">
 				<button class="create-btn" data-create="rim" title="Chạy Action YouTube Rim Light (tự nạp bộ Action nếu Photoshop chưa có)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><path class="bf-twinkle" d="M18 3v4M16 5h4"/></svg><span>Tạo Rim Light</span></button>
@@ -110,7 +111,7 @@
 				<div class="slider-row"><svg class="slider-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg><span class="slider-label">Độ sáng</span><input type="range" class="rim-intensity" min="0" max="100" value="100" aria-label="Độ sáng Rim Light"><output class="rim-intensity-value">100%</output></div>
 			</div>
 		</section>
-		<section class="group group-color" aria-label="Màu và Preset">
+		<section class="group group-color" data-card="color" aria-label="Màu và Preset">
 			<div class="section-title" role="button" tabindex="0" aria-expanded="true"><svg class="section-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>Màu &amp; Preset</div>
 			<!-- js/color-presets.js dựng 6 bộ màu và giỏ Mix từ presets/colors/manifest.json -->
 			<button class="cp-open-raw" onclick="onClickButton('OPENRAW')" title="Mở ảnh RAW không qua hộp thoại Camera Raw để dùng preset màu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/><path d="M12 18v-6M9.5 14.5 12 12l2.5 2.5"/></svg>Mở ảnh RAW</button>
@@ -123,7 +124,7 @@
 			<button type="button" role="tab" data-sub="grid" aria-selected="false">Lưới</button>
 			<button type="button" role="tab" data-sub="doc" aria-selected="false">Tài liệu</button>
 		</div>
-		<section class="group ab2-card" id="ab2-card" data-sub-panel="create" aria-label="Tạo artboard">
+		<section class="group ab2-card" id="ab2-card" data-card="ab-create" data-sub-panel="create" aria-label="Tạo artboard">
 			<div class="ab2-head">
 				<h2 class="ab2-title" title="Tạo artboard theo khổ mạng xã hội, in ấn, màn hình hoặc tự chỉnh">Artboard</h2>
 				<div class="ab2-seg" id="ab2-tabs" role="radiogroup" aria-label="Cách chọn khổ">
@@ -204,7 +205,7 @@
 			<div class="ab2-name-row" id="ab2-name-row"><input type="text" id="ab2-name" maxlength="60" value="SCCTLM_Social" aria-label="Tên tài liệu mới" title="Tên tài liệu mới" spellcheck="false"></div>
 			<button type="button" id="ab2-create" class="ab2-create"><svg class="lu bf-act" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><g class="bf-spin"><path d="M8 12h8"/><path d="M12 8v8"/></g></svg><span class="bf-label">Tạo artboard</span></button>
 		</section>
-		<section class="group lg-card" id="lg-card" data-sub-panel="grid" hidden aria-label="Lưới bố cục">
+		<section class="group lg-card" id="lg-card" data-card="layout-grid" data-sub-panel="grid" hidden aria-label="Lưới bố cục">
 			<div class="lg-app">
 				<header class="top">
 					<button id="lg-backBtn" class="link-btn" type="button" hidden>
@@ -302,7 +303,7 @@
 				</footer>
 			</div>
 		</section>
-		<section class="group doc-card" id="doc-card" data-sub-panel="doc" hidden aria-label="Tài liệu và kích thước artboard">
+		<section class="group doc-card" id="doc-card" data-card="doc" data-sub-panel="doc" hidden aria-label="Tài liệu và kích thước artboard">
 			<div class="doc-app">
 				<div class="doc-sec-head">
 					<span class="doc-sec-lab">Artboard</span>
@@ -347,7 +348,7 @@
 		</section>
 	</div>
 	<div class="tab-pane" role="tabpanel" data-tab="perspective" hidden>
-		<div class="persp">
+		<div class="persp" data-card="perspective">
 			<div class="persp-head">
 				<div class="persp-doc" role="status"></div>
 				<div class="persp-head-actions">
@@ -386,7 +387,7 @@
 		</div>
 	</div>
 	<div class="tab-pane" role="tabpanel" data-tab="frame" hidden>
-			<div class="exif-frame">
+			<div class="exif-frame" data-card="watermark">
 					<div class="ef-mode" role="group" aria-label="Chế độ watermark">
 						<button class="ef-mode-btn is-active" data-mode="wm" aria-pressed="true">Mẫu gốc</button>
 						<button class="ef-mode-btn" data-mode="custom" aria-pressed="false">Tự tạo</button>
@@ -653,6 +654,8 @@
 <script type="text/javascript" src="./js/retouch-more-toggle.js"></script>
 <script type="text/javascript" src="./js/before-after-state.js"></script>
 <script type="text/javascript" src="./js/button-flow.js"></script>
+<script type="text/javascript" src="./js/card-layout.js"></script>
+<script type="text/javascript" src="./js/card-layout-ui.js"></script>
 <script type="text/javascript" src="./js/panel.js"></script>
 
 
