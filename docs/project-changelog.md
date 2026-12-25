@@ -1,5 +1,22 @@
 # Changelog
 
+## Chưa phát hành
+
+- **Phối cảnh › Lưới 3D:** dựng lưới dẫn hướng khớp với ảnh rồi vẽ vào Photoshop bằng nét vector, sửa lại được. Năm kiểu: Tự do, Mặt cong, Góc, Xoay máy, Kẻ vạch; tự dò từ ảnh; có cửa sổ lớn riêng `vn.scctlm.foto.grid3d` (cần cài lại bằng bộ cài và mở lại Photoshop).
+- **Lưới 3D › Tạo khung mockup:** tạo Smart Object ôm theo mặt bàn, tường, trụ hoặc cầu; mở ruột ra là tờ phẳng để đặt logo, ảnh.
+- **Tab Công cụ:** QR Code, Căn chỉnh, Super Icon. **Tab Font:** Chữ và Font Lab. Chép từ SCCTLM Vector sang `src/app/sv/`, kết quả là layer của Photoshop. Font Lab quét font bằng `font-scan.exe` (chỉ Windows, bản UXP không kèm).
+- **Kéo thả bố cục (`js/card-layout.js`, `js/card-layout-ui.js`), cùng cách dùng với SCCTLM Vector:** kéo tay nắm hoặc tiêu đề card để đổi chỗ, sang tab / mục khác, tạo tab hoặc mục mới, ẩn card; kéo tab để đổi thứ tự; chuột phải tab hoặc mục để đổi tên, màu. Có Hoàn tác và nút về mặc định, bố cục được nhớ. Chưa có tách card thành cửa sổ riêng.
+- **Bề ngang bằng SCCTLM Vector:** nhỏ nhất 260 px, mặc định 320 px, rộng nhất 1200 px (trước là 300 / 300 / 600).
+- **Hệ sinh thái:** thêm SCCTLM Font.
+- **Artboard › Mẫu:** mọi nhóm khổ dùng ô icon đúng tỉ lệ, có hình gợi ý (video, story, giấy, màn hình…). Album vẽ đúng cách chia ảnh, chỉ ghi số ảnh; tên và mã nằm ở tooltip.
+- **Thanh đầu và Cài đặt dùng chung với SCCTLM Vector:** nút Ủng hộ, Nạp lại, Cập nhật, Cài đặt, Hệ sinh thái. Cài đặt có Giao diện (4 nền màu, cỡ giao diện), Hệ sinh thái, Khám phá, Thông tin. Tab Khám phá, tab Ủng hộ và nút Chẩn đoán ở cuối panel chuyển vào Cài đặt.
+- **Retouch:** nút `Trước / Sau` chuyển vào `Thêm công cụ`; khi đang xem ảnh gốc, nhóm này tự mở để nhắc. Panel thấp hơn 1080 px thì 6 bộ màu về một hàng để khỏi phải cuộn.
+- **Panel giữ đúng chiều cao khung trong Photoshop:** không còn tự co giãn theo nội dung khi mở panel, đổi tab hoặc gập nhóm.
+- **Phối cảnh — chỉ nắn layer đang chọn (mặc định, bản CEP):** kết quả nằm ngay trên layer gốc, giữ opacity, blend mode, clipping và nhóm; layer gốc được ẩn. Vẫn có lựa chọn `Toàn bộ ảnh`. Layer có vùng trong suốt sẵn thì bỏ qua lấp viền. Bản UXP vẫn nắn toàn bộ ảnh.
+- **Phối cảnh — Hoàn tác / Làm lại:** nút trên thanh trợ giúp và `Ctrl+Z`, `Ctrl+Shift+Z`, `Ctrl+Y`. Phím tắt của cửa sổ được đăng ký với CEP để không rơi vào Photoshop.
+- **Phối cảnh — nhớ đường kẻ theo từng ảnh và layer:** bấm `Làm mới`, đổi ảnh hoặc mở lại cửa sổ không còn mất đường. Từ chối áp dụng khi Photoshop đang mở ảnh khác.
+- **Sửa lỗi không mở được cửa sổ Phối cảnh sau khi tự cập nhật từ 0.4.1:** tự cập nhật chỉ thay `app/` nên `manifest.xml` cũ không khai báo `vn.scctlm.foto.perspective`. Nâng `LOADER_VERSION` và `minLoaderVersion` lên 2 để bản cập nhật yêu cầu cài lại bằng bộ cài khi shell đã cũ; nút mở cửa sổ kiểm tra extension trước và báo đúng việc cần làm thay vì báo "Đã mở".
+
 ## v0.4.2 — Xem trước LUT trực tiếp, cửa sổ Phối cảnh Adaptive Wide Angle & khôi phục Retouch dọc
 
 - **Xem trước LUT trực tiếp trong `Màu & Preset` (`color-lut-preview.js`):** hiển thị lưới thẻ ảnh xem trước kiểu Profile Browser (áp trực tiếp bảng LUT 3D `.icc` và tham số `.xmp` lên ảnh đang mở trong Photoshop, có ảnh mẫu dự phòng và hỗ trợ cả CEP lẫn Apple Silicon Native UXP).
