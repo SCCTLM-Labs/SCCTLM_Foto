@@ -206,15 +206,95 @@
             btn.disabled = !boards.length || too || busy;
         }
 
+        // Icon của từng khổ: [hình gợi ý vẽ trong khung, nhãn ngắn, độ to so với khung (khổ giấy)]. Tên đầy đủ nằm ở tooltip.
+        var LOOK = {
+            'square': ['image', 'Vuông'], 'portrait': ['image', 'Dọc'], 'story': ['story', 'Story'],
+            'ig-square': ['image', 'Vuông'], 'ig-portrait': ['image', 'Dọc 4:5'], 'ig-story': ['story', 'Story'], 'ig-land': ['image', 'Ngang'],
+            'fb-post': ['image', 'Bài vuông'], 'fb-portrait': ['image', 'Bài dọc'], 'fb-cover': ['cover', 'Ảnh bìa'],
+            'fb-event': ['event', 'Sự kiện'], 'fb-link': ['link', 'Link'], 'fb-story': ['story', 'Story'],
+            'tt-video': ['play', 'Video'], 'tt-cover': ['image', 'Ảnh bìa'], 'tt-square': ['image', 'Vuông'], 'tt-avatar': ['avatar', 'Avatar'],
+            'yt-thumbnail': ['image', 'Thumbnail'], 'yt-banner': ['banner', 'Banner'], 'yt-shorts': ['play', 'Shorts'],
+            'yt-video': ['play', 'Video'], 'yt-4k': ['4k', 'Video 4K'], 'yt-post': ['text', 'Bài đăng'],
+            'pr-a3': ['text', 'A3'], 'pr-a4': ['text', 'A4', 0.88], 'pr-a5': ['text', 'A5', 0.76], 'pr-a6': ['text', 'A6', 0.64],
+            'pr-letter': ['text', 'Letter', 0.86], 'pr-card': ['card', 'Danh thiếp'], 'pr-poster': ['poster', 'Poster'], 'pr-sticker': ['smile', 'Sticker', 0.8],
+            'sc-fhd': ['monitor', 'Full HD', 0.82], 'sc-qhd': ['monitor', 'QHD'], 'sc-web': ['browser', 'Web'],
+            'sc-mac': ['laptop', 'MacBook'], 'sc-iphone': ['phone', 'iPhone'], 'sc-ipad': ['tablet', 'iPad'],
+            'album-01d': ['link'], 'album-11a': ['story'], 'album-11b': ['story']
+        };
+        // Nét khoét trên khung đặc, tọa độ tính theo tâm (0,0), khung w × h.
+        function glyph(kind, w, h) {
+            var x = w / 2, y = h / 2, r = Math.min(6, Math.min(w, h) * 0.32);
+            switch (kind) {
+            case 'play': return '<path class="is-cut-fill" d="M' + (-r * 0.6) + ' ' + (-r * 0.85) + 'L' + r * 0.9 + ' 0L' + (-r * 0.6) + ' ' + r * 0.85 + 'z"/>';
+            case 'story': return '<path d="M' + (3.5 - x) + ' ' + (3.5 - y) + 'H-1M1 ' + (3.5 - y) + 'H' + (x - 3.5) + '"/><circle cx="0" cy="2" r="3.2"/>';
+            case 'image': return '<path d="M' + (-r) + ' ' + r * 0.7 + 'L' + (-r * 0.25) + ' ' + (-r * 0.25) + 'L' + r * 0.3 + ' ' + r * 0.4 + 'L' + r * 0.6 + ' 0L' + r + ' ' + r * 0.7 + '"/><circle class="is-cut-fill" cx="' + r * 0.5 + '" cy="' + (-r * 0.65) + '" r="1.2"/>';
+            case 'cover': return '<circle class="is-ring" cx="' + (9 - x) + '" cy="' + (y - 1) + '" r="5"/>';
+            case 'event': return '<path d="M-5 -4.500h10v9h-10zM-5 -1.500h10M-2.5 -6v2.500M2.5 -6v2.5"/>';
+            case 'link': return '<path d="M-1.5 -2.500h-2.500a2.5 2.5 0 0 0 0 5h2.500M1.5 -2.500h2.500a2.5 2.5 0 0 1 0 5h-2.500M-2.5 0h5"/>';
+            case 'avatar': return '<circle cx="0" cy="-3.5" r="4"/><path d="M-8 9a8 6.5 0 0 1 16 0"/>';
+            case 'banner': return '<path d="M' + (-x + 1) + ' -4H' + (x - 1) + 'M' + (-x + 1) + ' 4H' + (x - 1) + '"/>';
+            case '4k': return '<text y="3.6">4K</text>';
+            case 'text': return '<path d="M' + (3.5 - x) + ' -4H' + (x - 3.5) + 'M' + (3.5 - x) + ' 0H' + (x - 3.5) + 'M' + (3.5 - x) + ' 4H0"/>';
+            case 'card': return '<circle cx="' + (9 - x) + '" cy="0" r="3.5"/><path d="M' + (17 - x) + ' -2.500H' + (x - 5) + 'M' + (17 - x) + ' 2.500H' + (x - 10) + '"/>';
+            case 'poster': return '<path class="is-cut-fill" d="M' + (4 - x) + ' ' + (4 - y) + 'H' + (x - 4) + 'V1H' + (4 - x) + 'z"/><path d="M' + (4 - x) + ' 6H' + (x - 4) + 'M' + (4 - x) + ' 10H1"/>';
+            case 'smile': return '<path d="M-5 2a5.5 5.5 0 0 0 10 0"/><circle class="is-cut-fill" cx="-3.5" cy="-3.5" r="1.3"/><circle class="is-cut-fill" cx="3.5" cy="-3.5" r="1.3"/>';
+            case 'browser': return '<path d="M' + (-x + 1) + ' ' + (6 - y) + 'H' + (x - 1) + '"/><path d="M' + (3.5 - x) + ' ' + (3.2 - y) + 'h.1M' + (6.5 - x) + ' ' + (3.2 - y) + 'h.1M' + (9.5 - x) + ' ' + (3.2 - y) + 'h.1"/>';
+            case 'phone': return '<path d="M-2 ' + (3.5 - y) + 'h4M-2.5 ' + (y - 3) + 'h5"/>';
+            case 'tablet': return '<path d="M' + (3 - x) + ' ' + (3.5 - y) + 'H' + (x - 3) + 'V' + (y - 5) + 'H' + (3 - x) + 'z"/><path d="M0 ' + (y - 2.5) + 'h.1"/>';
+            case 'monitor': case 'laptop': return '<path d="M' + (3 - x) + ' ' + (3 - y) + 'H' + (x - 3) + 'V' + (y - 3) + 'H' + (3 - x) + 'z"/>';
+            }
+            return '';
+        }
+        // Khung vẽ từ chính kích thước của mẫu nên luôn đúng tỉ lệ và cách chia ảnh; ảnh bổ sung của album (từ ảnh 6) mờ hơn.
+        function thumb(t, maxW, maxH) {
+            var big = maxH > 24, one = data.countBoards(t) === 1, look = LOOK[t.id] || (one ? ['image'] : ['']);
+            var kind = big ? look[0] : '', foot = kind === 'monitor' ? 6 : kind === 'laptop' ? 4 : 0, side = kind === 'laptop' ? 6 : 0;
+            var e = data.extentOf(t), k = Math.min((maxW - side) / e.w, (maxH - foot) / e.h) * (big && look[2] || 1), gap = big ? 1.5 : 1;
+            var w = Math.round(e.w * k), h = Math.round(e.h * k), W = w + side, H = h + foot;
+            var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'class': 'ab2-thumb', 'aria-hidden': 'true' });
+            data.layout([t], 0).forEach(function (b) {
+                svg.appendChild(svgEl('rect', {
+                    x: side / 2 + b.x * k + gap / 2, y: b.y * k + gap / 2, width: Math.max(1, b.w * k - gap), height: Math.max(1, b.h * k - gap),
+                    rx: kind === 'phone' ? 3 : 1.5, 'class': b.extra ? 'is-extra' : ''
+                }));
+            });
+            if (kind === 'monitor') svg.appendChild(svgEl('path', { 'class': 'is-foot', d: 'M' + W / 2 + ' ' + h + 'v4M' + (W / 2 - 6) + ' ' + (h + 4.5) + 'h12' }));
+            if (kind === 'laptop') svg.appendChild(svgEl('path', { 'class': 'is-foot', d: 'M1 ' + (h + 2) + 'H' + (W - 1) }));
+            if (kind) {
+                var g = svgEl('g', { 'class': 'ab2-cut', transform: 'translate(' + W / 2 + ' ' + h / 2 + ')' });
+                g.innerHTML = glyph(kind, w, h);
+                svg.appendChild(g);
+            }
+            return svg;
+        }
+        // Ô icon: album nhiều ảnh chỉ ghi số ảnh; khổ đơn ghi nhãn ngắn (album 1 ảnh ghi tỉ lệ) và kích thước.
+        function tileNode(t) {
+            var e = data.extentOf(t), n = data.countBoards(t), b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'ab2-chip ab2-tile';
+            b.setAttribute('data-id', t.id);
+            b.appendChild(thumb(t, 40, 34));
+            var label = document.createElement('b');
+            label.textContent = n > 1 ? n + ' ảnh' : (LOOK[t.id] && LOOK[t.id][1]) || ratio(e.w, e.h);
+            b.appendChild(label);
+            if (n === 1) {
+                var size = document.createElement('small');
+                size.textContent = e.w + '×' + e.h;
+                b.appendChild(size);
+            }
+            var full = t.name + (n > 1 ? ' · ' + n + ' ảnh' : ' · ' + ratio(e.w, e.h)) + ' · ' + e.w + ' × ' + e.h + ' px';
+            b.setAttribute('aria-label', full);
+            b.title = full + '\n' + (t.code ? 'Mã ' + t.code + ' · ' : '') + 'Shift / Ctrl: chọn thêm · chuột phải: gắn / bỏ sao';
+            return b;
+        }
         function chipNode(t) {
             var e = data.extentOf(t), b = document.createElement('button');
             b.type = 'button';
             b.className = 'ab2-chip';
             b.setAttribute('data-id', t.id);
             var one = data.countBoards(t) === 1, label = t.code ? t.code + ' · ' + t.name : t.name;
-            var sc = 16 / Math.max(e.w, e.h);
-            b.innerHTML = '<span class="ab2-shape"><i style="width:' + Math.max(4, Math.round(e.w * sc)) + 'px;height:' +
-                Math.max(4, Math.round(e.h * sc)) + 'px"></i></span><span class="ab2-txt"><b></b><small></small></span>';
+            b.innerHTML = '<span class="ab2-shape"></span><span class="ab2-txt"><b></b><small></small></span>';
+            b.querySelector('.ab2-shape').appendChild(thumb(t, 22, 20));
             b.querySelector('b').textContent = label;
             b.querySelector('small').textContent = one ? e.w + '×' + e.h + ' · ' + ratio(e.w, e.h) : data.countBoards(t) + ' ảnh · ' + e.w + '×' + e.h;
             b.title = label + ' · ' + e.w + ' × ' + e.h + ' px\nShift / Ctrl: chọn thêm · chuột phải: gắn / bỏ sao';
@@ -230,7 +310,12 @@
                 empty.textContent = state.q ? 'Không tìm thấy khổ nào.' : 'Chưa có mẫu.';
                 box.appendChild(empty);
             }
-            list.forEach(function (t) { box.appendChild(chipNode(t)); });
+            var tiles = !state.q, grouped = tiles && state.cat === 'album' && state.ag > 0;
+            box.classList.toggle('is-tiles', tiles);
+            box.classList.toggle('is-five', grouped);
+            box.classList.toggle('is-three', tiles && !grouped && (list.length === 3 || list.length === 6));
+            box.classList.toggle('is-pairs', grouped && state.ag === 3);
+            list.forEach(function (t) { box.appendChild(tiles ? tileNode(t) : chipNode(t)); });
             syncChips();
         }
         function syncChips() {
@@ -496,8 +581,7 @@
         });
         $('ab2-create').addEventListener('click', create);
 
-        var tabButton = document.querySelector('.tab-button[data-tab="artboard"]');
-        if (tabButton) tabButton.addEventListener('click', function () { setTimeout(drawStage, 0); });
+        document.addEventListener('card-shown', function (event) { if (event.detail.card === 'ab-create') drawStage(); });
         if (window.ResizeObserver) new ResizeObserver(drawStage).observe($('ab2-stage'));
 
         renderChips();

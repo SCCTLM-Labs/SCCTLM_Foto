@@ -43,7 +43,7 @@ order('js/button-flow.js', 'js/panel.js', 'button-flow.js before panel.js');
 
 // Tab bar: every tab has a colour, a label span, and an icon in tab-motion.js
 const tabs = [...html.matchAll(/<button class="tab-button[^"]*" role="tab" data-tab="([a-z]+)" data-color="(#[0-9a-f]{6})"[^>]*>[\s\S]*?<span class="tab-label">[^<]+<\/span><\/button>/g)];
-assert.deepEqual(tabs.map((m) => m[1]), ['retouch', 'artboard', 'perspective', 'frame', 'explore'], 'tab markup');
+assert.deepEqual(tabs.map((m) => m[1]), ['retouch', 'artboard', 'perspective', 'frame', 'tools', 'font'], 'tab markup');
 const motionWindow = {};
 vm.runInContext(read('src/app/js/tab-motion.js'), vm.createContext({ window: motionWindow }));
 for (const [, tab, color] of tabs) {

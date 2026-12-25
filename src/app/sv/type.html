@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<!-- Tạo bởi dong-bo-ui/chep-sang-sf.js từ SCCTLM_Vector, không sửa tay -->
+<html lang="vi" data-app="sv">
+<head>
+  <meta charset="utf-8">
+  <title>Chữ</title>
+  <link rel="stylesheet" href="panel.css">
+  <link rel="stylesheet" href="superellipse.css">
+  <link rel="stylesheet" href="line-lab.css">
+  <link rel="stylesheet" href="layout-tweaks.css">
+  <link rel="stylesheet" href="ui-standard.css">
+  <link rel="stylesheet" href="btn-flow.css">
+  <link rel="stylesheet" href="layout.css">
+  <link rel="stylesheet" href="qr.css">
+  <link rel="stylesheet" href="font-tab.css">
+  <link rel="stylesheet" href="type-panel.css">
+  <link rel="stylesheet" href="ui-theme.css">
+  <link rel="stylesheet" href="frame.css">
+  <script src="frame.js"></script>
+</head>
+<body class="std-v2" data-tab="font">
+  <section data-pane="font" class="offset-lab-card tp-card" id="type-card" data-card="type-panel">
+    <div class="tp-pick">
+      <button type="button" class="tp-font" id="tp-font" aria-haspopup="listbox" aria-expanded="false" title="Đổi font"><span id="tp-font-name">Font</span><i class="tp-vf" id="tp-vf" hidden></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <select class="tp-sel" id="tp-style" aria-label="Kiểu trong họ font"><option>—</option></select>
+      <div class="tp-pop" id="tp-pop" hidden>
+        <input type="text" class="tp-in" id="tp-q" placeholder="Tìm tên hoặc nhãn" aria-label="Tìm font theo tên hoặc nhãn" autocomplete="off">
+        <div class="tp-chips"><button type="button" class="tp-chip tp-starchip" id="tp-fstar" aria-pressed="false" title="Chỉ hiện font Yêu thích"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg>Yêu thích</button><span class="tp-chips" id="tp-ftags"></span></div>
+        <div class="tp-row"><button type="button" class="tp-chip" id="tp-vi" aria-pressed="false">Đủ dấu Việt</button><button type="button" class="tp-chip" id="tp-sty" aria-pressed="false" hidden>Có kiểu chữ</button><span class="tp-count" id="tp-found"></span></div>
+        <div class="tp-list" id="tp-list"></div>
+      </div>
+      <div class="tp-pop tp-tags" id="tp-tags" role="dialog" aria-label="Gắn nhãn font" tabindex="-1" hidden>
+        <div class="tp-tag-name" id="tp-tag-name"></div>
+        <div class="color-mode-toggle tp-seg" role="radiogroup" aria-label="Gắn cho"><button type="button" class="color-mode-btn" data-scope2="fam" role="radio">Cả họ</button><button type="button" class="color-mode-btn" data-scope2="face" role="radio">Chỉ kiểu này</button></div>
+        <div class="tp-taglist" id="tp-taglist"></div>
+        <div class="tp-swatch" id="tp-swatch" role="group" aria-label="Màu nhãn mới"></div>
+        <div class="tp-row"><input type="text" class="tp-in" id="tp-tagname" maxlength="24" placeholder="Tên nhãn mới" aria-label="Tên nhãn mới" autocomplete="off"><button type="button" class="tp-link" id="tp-tagadd">Thêm</button></div>
+        <button type="button" class="tp-more-btn" id="tp-tomgr">Đổi tên, xoá nhãn ở Font Lab</button>
+      </div>
+    </div>
+    <div class="tp-stage" id="tp-stage"><div class="tp-big" id="tp-big"></div><div class="tp-cap" id="tp-cap"></div>
+      <div class="tp-acts"><button type="button" class="tp-act tp-star" id="tp-star" aria-pressed="false" title="Thêm vào Yêu thích" aria-label="Yêu thích" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg></button><button type="button" class="tp-act" id="tp-tag" aria-haspopup="dialog" aria-expanded="false" title="Gắn nhãn cho font này" aria-label="Gắn nhãn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.4"/></svg><em class="tp-dots" id="tp-tagdots"></em></button></div>
+    </div>
+    <div class="tp-tip" id="tp-tip" hidden><span id="tp-tip-t"></span><button type="button" class="tp-link" id="tp-tip-b"></button><button type="button" class="tp-x" id="tp-tip-x" title="Tắt loại gợi ý này" aria-label="Tắt loại gợi ý này">&times;</button></div>
+
+    <div class="tp-wght" id="tp-wght" hidden><button type="button" id="tp-w0">Thin</button><div class="tp-wtrack"><input type="range" id="tp-w" min="0" max="8" step="1" data-wheel="off" aria-label="Độ đậm" title="Kéo để đổi độ đậm · lăn chuột cũng được"><div class="tp-wdots" id="tp-wdots" aria-hidden="true"></div></div><button type="button" id="tp-w1">Black</button><output id="tp-wn" for="tp-w"></output></div>
+
+    <div class="tp-pane" data-tpane="fmt">
+      <div class="tp-grid2">
+        <div class="tp-f"><label for="tp-n-size" title="Cỡ chữ · lăn chuột hoặc kéo ngang để chỉnh, giữ Shift để nhanh gấp 10"><svg class="tp-fi" viewBox="0 0 22 20" aria-hidden="true"><text x="5" y="16.5" font-size="10">A</text><text x="14.5" y="16.5" font-size="17" class="k">A</text></svg>Cỡ</label><input type="text" id="tp-n-size" data-num="size" inputmode="decimal" autocomplete="off" title="Gõ số hoặc phép tính: 16+2, 100/3, *1,2"></div>
+        <div class="tp-f"><label for="tp-n-leading" title="Khoảng cách giữa các dòng · lăn chuột hoặc kéo ngang để chỉnh, giữ Shift để nhanh gấp 10"><svg class="tp-fi" viewBox="0 0 22 20" aria-hidden="true"><path d="M10 4h11M10 10h11M10 16h11"/><path class="k" d="M4 3.5v13M1.5 6 4 3.5 6.5 6M1.5 14 4 16.5 6.5 14"/></svg>Dòng</label><input type="text" id="tp-n-leading" data-num="leading" inputmode="decimal" autocomplete="off" title="Khoảng cách dòng. Gõ a để về Auto"></div>
+        <div class="tp-f tp-kf"><label for="tp-kern" title="Khít từng cặp chữ, ví dụ A và V"><svg class="tp-fi" viewBox="0 0 22 20" aria-hidden="true"><text x="6" y="12" font-size="12.5">A</text><text x="16" y="12" font-size="12.5">V</text><path class="k" d="M2 17h6M6 15l2 2-2 2M20 17h-6M16 15l-2 2 2 2"/></svg>Kern</label><select id="tp-kern"><option value="" hidden>Nhiều</option><option value="metrics">Auto</option><option value="optical">Optical</option><option value="none">Tắt</option></select></div>
+        <div class="tp-f"><label for="tp-n-tracking" title="Giãn đều mọi chữ · lăn chuột hoặc kéo ngang để chỉnh, giữ Shift để nhanh gấp 10"><svg class="tp-fi" viewBox="0 0 22 20" aria-hidden="true"><text x="4.5" y="12" font-size="12">A</text><text x="17.5" y="12" font-size="12">A</text><path class="k" d="M2 17h18M4 15l-2 2 2 2M18 15l2 2-2 2"/></svg>Giãn</label><input type="text" id="tp-n-tracking" data-num="tracking" inputmode="decimal" autocomplete="off" title="Khoảng cách chữ, 1/1000 em"></div>
+      </div>
+      <div class="tp-leads" id="tp-leads"><button type="button" class="tp-chip" data-lead="auto" aria-pressed="false" title="Dòng tự động theo cỡ chữ">Auto</button><button type="button" class="tp-chip" data-lead="100" aria-pressed="false" title="Dòng 100% cỡ chữ">100</button><button type="button" class="tp-chip" data-lead="120" aria-pressed="false" title="Dòng 120% cỡ chữ">120</button><button type="button" class="tp-chip" data-lead="140" aria-pressed="false" title="Dòng 140% cỡ chữ">140</button><button type="button" class="tp-chip" data-lead="160" aria-pressed="false" title="Dòng 160% cỡ chữ">160</button><button type="button" class="tp-chip tp-lock" id="tp-lock" aria-pressed="false" title="Khoá tỉ lệ: đổi cỡ thì dòng đổi theo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="tp-lock-t"></span></button></div>
+      <div class="tp-ibs"><button type="button" class="tp-ib" data-ink="l" aria-label="Căn trái theo nét" title="Căn trái theo nét"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18M9 8h11M9 16h7"/></svg></button><button type="button" class="tp-ib" data-ink="c" aria-label="Căn giữa ngang theo nét" title="Căn giữa ngang theo nét"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 8h14M8 16h8"/></svg></button><button type="button" class="tp-ib" data-ink="r" aria-label="Căn phải theo nét" title="Căn phải theo nét"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3v18M4 8h11M8 16h7"/></svg></button><button type="button" class="tp-ib" data-ink="t" aria-label="Căn trên theo nét" title="Căn trên theo nét"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18M8 9v11M16 9v7"/></svg></button><button type="button" class="tp-ib" data-ink="m" aria-label="Căn giữa dọc theo nét" title="Căn giữa dọc theo nét"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M8 5v14M16 8v8"/></svg></button><button type="button" class="tp-ib" data-ink="b" aria-label="Căn dưới theo nét" title="Căn dưới theo nét"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M8 4v11M16 8v7"/></svg></button></div>
+      <div class="tp-tool"><div class="tp-toolh"><span title="Kéo hình lại gần chữ, hình tự dính vào các mốc này">Snap to Glyph</span><button type="button" class="tp-sw" id="tp-snap" role="switch" aria-checked="false" aria-label="Bật Snap to Glyph" title="Bật hoặc tắt Snap to Glyph"><i></i></button></div>
+        <div class="tp-ibs" role="group" aria-label="Snap to Glyph"><button type="button" class="tp-ib" data-snap="base" aria-pressed="false" aria-label="Baseline" title="Baseline · Bắt vào chân chữ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 17 4-10 4 10M5.5 13.5h5M14 10l6 7M20 10l-6 7"/><path class="k" d="M2 20.5h20"/></svg></button><button type="button" class="tp-ib" data-snap="xh" aria-pressed="false" aria-label="x-height" title="x-height · Bắt vào đỉnh chữ thường (x-height)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 17 4-10 4 10M5.5 13.5h5M14 10l6 7M20 10l-6 7"/><path class="k" d="M2 10h20"/></svg></button><button type="button" class="tp-ib" data-snap="box" aria-pressed="false" aria-label="Glyph Bounds" title="Glyph Bounds · Bắt vào khung bao của chữ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 17 4-10 4 10M9.5 13.5h5"/><rect class="k" x="3.5" y="3.5" width="17" height="17" rx="1"/></svg></button><button type="button" class="tp-ib" data-snap="near" aria-pressed="false" aria-label="Proximity" title="Proximity · Bắt vào các đường gần kề của chữ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 17 4-10 4 10M5.5 13.5h5M14 10l6 7M20 10l-6 7"/><path class="k" d="M2 7h20M2 13.5h20" stroke-dasharray="2.5 2.5"/></svg></button><button type="button" class="tp-ib" data-snap="ang" aria-pressed="false" aria-label="Angular" title="Angular · Bắt vào nét nghiêng của chữ, khi layer chữ bị xoay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 18 4.5-12L12 18M4.6 14h5.8"/><path class="k" d="m13 4 7 16"/></svg></button><button type="button" class="tp-ib" data-snap="anc" aria-pressed="false" aria-label="Anchor Point" title="Anchor Point · Bắt vào điểm neo của nét chữ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 20 5-12 5 12M7.8 16h6.4"/><rect class="k" x="9" y="2.5" width="4" height="4"/><path class="k" d="M16 4.5h5"/></svg></button></div></div>
+      <div class="tp-tool"><div class="tp-toolh"><span title="Áp cho mọi đoạn đang chọn">Paragraph</span><span class="tp-wr-auto" id="tp-wr-autow" hidden><label for="tp-wr-auto">Tự giữ cụm</label><button type="button" class="tp-sw" id="tp-wr-auto" role="switch" aria-checked="false" title="Khi rê chuột vào panel, layer chữ đang chọn được giữ cụm luôn. Tắt thì không đụng vào chữ"><i></i></button></span></div>
+        <div class="tp-ibs" role="group" aria-label="Paragraph"><button type="button" class="tp-ib" data-just="l" aria-pressed="false" aria-label="Căn đoạn trái" title="Căn đoạn sang trái"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h9M4 15h16M4 20h9"/></svg></button><button type="button" class="tp-ib" data-just="c" aria-pressed="false" aria-label="Căn đoạn giữa" title="Căn đoạn ra giữa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M7.5 10h9M4 15h16M7.5 20h9"/></svg></button><button type="button" class="tp-ib" data-just="r" aria-pressed="false" aria-label="Căn đoạn phải" title="Căn đoạn sang phải"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M11 10h9M4 15h16M11 20h9"/></svg></button></div>
+        <div class="tp-menu" id="tp-pmenu" role="menu" hidden></div>
+        <div class="tp-wr" id="tp-wr" hidden><button type="button" class="tp-chip" id="tp-wr-keep" aria-pressed="false">Giữ cụm</button><span class="tp-split"><button type="button" class="tp-chip" id="tp-wr-bal" title="Chia dòng cho đều, không cắt giữa từ. Thêm chỗ xuống dòng vào chữ">Cân dòng</button><button type="button" class="tp-chip tp-dd" id="tp-wr-baldd" data-pmenu="bal" aria-haspopup="menu" aria-expanded="false" aria-label="Cân dòng: chọn số dòng" title="Chọn số dòng cho mỗi đoạn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span><button type="button" class="tp-link" id="tp-wr-more" aria-expanded="false" title="Xem panel đang hiểu cụm thế nào, sửa chỗ sai">Cụm</button></div>
+        <div class="tp-wr-words" id="tp-wr-words" hidden></div>
+        <div class="tp-bl-note" id="tp-wr-note" hidden>Bạn đã hoàn tác khung này nên panel không tự áp lại. Bấm Giữ cụm nếu cần.</div>
+        <div class="tp-listg" role="group" aria-label="Dấu đầu dòng, đánh số, Envelope">
+          <div class="tp-ibs"><span class="tp-split"><button type="button" class="tp-ib" data-list="bullet" aria-pressed="false" aria-label="Bullet" title="Thêm hoặc bỏ dấu đầu dòng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11"/><path class="k" d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="4"/></svg></button><button type="button" class="tp-ib tp-dd" data-pmenu="bullet" aria-haspopup="menu" aria-expanded="false" aria-label="Bullet: chọn kiểu" title="Chọn kiểu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span><span class="tp-split"><button type="button" class="tp-ib" data-list="num" aria-pressed="false" aria-label="Đánh số" title="Đánh số hoặc bỏ số đầu dòng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6h10M11 12h10M11 18h10"/><path class="k" d="M3.5 5 5 4v5M3.5 14.5c.3-1.3 3-1.3 2.8.2-.1 1.1-2.8 2.3-2.8 3.8h3"/></svg></button><button type="button" class="tp-ib tp-dd" data-pmenu="num" aria-haspopup="menu" aria-expanded="false" aria-label="Đánh số: chọn kiểu" title="Chọn kiểu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span><span class="tp-split"><button type="button" class="tp-ib" data-env="warpArc" aria-label="Warp Text" title="Warp Text · Arc 50%. Mở menu bên cạnh để chọn kiểu khác"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c6-5 12-5 18 0l-3 11c-4-3-8-3-12 0z"/><path class="k" d="M12 4.3v12.5M4.5 13.5c5-3.5 10-3.5 15 0"/></svg></button><button type="button" class="tp-ib tp-dd" data-pmenu="env" aria-haspopup="menu" aria-expanded="false" aria-label="Warp Text: chọn kiểu" title="Chọn kiểu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span><button type="button" class="tp-ib tp-bl-open" id="tp-bl-open" aria-controls="tp-bl" aria-pressed="false" title="Dùng logo hoặc hình vector làm dấu đầu dòng" hidden>+ Logo</button></div>
+          <div class="tp-bl" id="tp-bl" hidden>
+          <div class="tp-bl-stage" id="tp-bl-stage" title="Kéo logo từ Photoshop, hoặc thả file SVG, AI, EPS, PDF vào đây"><div class="tp-bl-text" id="tp-bl-text"></div><div class="tp-bl-ph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><b>Thả logo vào đây</b><span>Kéo từ Photoshop, hoặc file SVG, AI, EPS, PDF</span></div><span class="tp-bl-name" id="tp-bl-name" hidden></span><div class="tp-bl-hint" aria-hidden="true">Thả logo vào đây</div></div>
+          <div class="tp-bl-bar"><div class="tp-bl-logos" id="tp-bl-logos" role="group" aria-label="Logo gần đây"></div><button type="button" class="tp-link" id="tp-bl-add" title="Chọn file từ máy">+ File</button><input type="file" id="tp-bl-file" accept=".svg,.ai,.eps,.pdf" hidden></div>
+          <div class="tp-bl-row" title="So với chiều cao chữ hoa · bấm đúp để về mặc định"><label for="tp-bl-size">Cỡ</label><div class="tp-wtrack"><input type="range" id="tp-bl-size" min="30" max="300" step="5"></div><output id="tp-bl-sizen" for="tp-bl-size"></output></div><div class="tp-bl-row" title="Khoảng cách tới chữ, tính theo cỡ chữ · bấm đúp để về mặc định"><label for="tp-bl-gap">Cách</label><div class="tp-wtrack"><input type="range" id="tp-bl-gap" min="0" max="2" step="0.05"></div><output id="tp-bl-gapn" for="tp-bl-gap"></output></div><div class="tp-bl-row" title="Nâng hoặc hạ logo so với chữ · bấm đúp để về mặc định"><label for="tp-bl-dy">Lên xuống</label><div class="tp-wtrack"><input type="range" id="tp-bl-dy" min="-60" max="60" step="2"></div><output id="tp-bl-dyn" for="tp-bl-dy"></output></div>
+          <div class="tp-bl-row"><span>Màu</span><div class="color-mode-toggle tp-seg" id="tp-bl-tint" role="radiogroup" aria-label="Màu logo"><button type="button" class="color-mode-btn" data-tint="0" role="radio" title="Giữ màu của logo">Gốc</button><button type="button" class="color-mode-btn" data-tint="1" role="radio" title="Cả logo đổi về màu chữ">Theo chữ</button></div></div>
+          <div class="tp-bl-note" id="tp-bl-note" hidden>Chữ đã đổi, logo có thể lệch. Bấm Cập nhật.</div>
+          <button type="button" class="primary offset-apply-btn" id="tp-bl-go">Gắn bullet</button>
+          <button type="button" class="tp-more-btn" id="tp-bl-off" hidden>Bỏ bullet logo</button>
+        </div></div></div>
+      <button type="button" class="tp-more-btn" id="tp-more-btn" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 8 8-8 8"/></svg>Thêm</button>
+      <div class="tp-more" id="tp-more" hidden>
+        <div class="tp-grid2">
+          <div class="tp-f"><label for="tp-n-hs" title="Kéo ngang để chỉnh">Ngang</label><input type="text" id="tp-n-hs" data-num="hs" inputmode="decimal" autocomplete="off" title="Co giãn ngang, %"></div><div class="tp-f"><label for="tp-n-vs" title="Kéo ngang để chỉnh">Dọc</label><input type="text" id="tp-n-vs" data-num="vs" inputmode="decimal" autocomplete="off" title="Co giãn dọc, %"></div><div class="tp-f"><label for="tp-n-shift" title="Kéo ngang để chỉnh">Baseline</label><input type="text" id="tp-n-shift" data-num="shift" inputmode="decimal" autocomplete="off" title="Nâng hoặc hạ chữ, pt"></div><div class="tp-f"><label for="tp-n-rot" title="Kéo ngang để chỉnh">Xoay</label><input type="text" id="tp-n-rot" data-num="rot" inputmode="decimal" autocomplete="off" title="Xoay từng chữ, độ"></div>
+        </div>
+        <div class="tp-ibs"><button type="button" class="tp-ib" data-flag="caps:all" aria-label="Viết hoa hết" title="Viết hoa hết" aria-pressed="false">TT</button><button type="button" class="tp-ib" data-flag="caps:small" aria-label="Hoa nhỏ" title="Hoa nhỏ" aria-pressed="false">T<small>T</small></button><button type="button" class="tp-ib" data-flag="pos:super" aria-label="Chỉ số trên" title="Chỉ số trên" aria-pressed="false"><span>T<sup>1</sup></span></button><button type="button" class="tp-ib" data-flag="pos:sub" aria-label="Chỉ số dưới" title="Chỉ số dưới" aria-pressed="false"><span>T<sub>1</sub></span></button><button type="button" class="tp-ib" data-flag="under" aria-label="Gạch dưới" title="Gạch dưới" aria-pressed="false"><u>T</u></button><button type="button" class="tp-ib" data-flag="strike" aria-label="Gạch ngang" title="Gạch ngang" aria-pressed="false"><s>T</s></button></div>
+        <button type="button" class="tp-link" id="tp-reset">Đưa mục này về mặc định</button>
+      </div>
+    </div>
+
+    <div class="rl-status tp-status" id="tp-status" role="status"></div>
+  </section>
+  <section data-pane="font" class="offset-lab-card tp-card" id="swap-card" data-card="text-swap">
+    <button type="button" class="tp-hd" data-tp="swap" aria-expanded="true" title="Text Swap: đổi hoa thường, số, tiền, dọn chữ"><span>Đổi</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 8 8-8 8"/></svg></button>
+    <div class="tp-pane" data-tpane="swap">
+      <div class="ts-card" id="ts-card">
+        <div class="ts-head">
+          <div class="offset-header" title="Text Swap · đổi nhanh chữ và số trong layer chữ, giữ nguyên font, cỡ, màu từng chữ">Text Swap</div>
+          <div class="color-mode-toggle ts-scope" id="ts-scope" role="radiogroup" aria-label="Phạm vi">
+            <button type="button" class="color-mode-btn" data-scope="sel" role="radio" title="Các layer chữ đang chọn (kể cả trong nhóm)"><svg class="lu ui-ic" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" data-lucide="mouse-pointer-2"><path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" /></svg>Chọn</button>
+            <button type="button" class="color-mode-btn" data-scope="artboard" role="radio" title="Mọi layer chữ trên artboard đang mở"><svg class="lu ui-ic" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" data-lucide="rectangle-horizontal"><rect x="2" y="5" width="20" height="14" rx="2" /></svg>Artboard</button>
+            <button type="button" class="color-mode-btn" data-scope="doc" role="radio" title="Mọi layer chữ trong file"><svg class="lu ui-ic" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" data-lucide="file"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /></svg>File</button>
+          </div>
+        </div>
+
+        <div class="color-mode-toggle ts-tabs" id="ts-tabs" role="tablist" aria-label="Nhóm phép đổi">
+          <button type="button" class="color-mode-btn" data-g="case" role="tab"><svg class="ts-gi" viewBox="0 0 28 22" aria-hidden="true"><text x="14" y="16" font-size="15">Aa</text></svg><span>Chữ</span></button>
+          <button type="button" class="color-mode-btn" data-g="num" role="tab"><svg class="ts-gi" viewBox="0 0 28 22" aria-hidden="true"><text x="14" y="16" font-size="14">123</text></svg><span>Số</span></button>
+          <button type="button" class="color-mode-btn" data-g="money" role="tab"><svg class="ts-gi" viewBox="0 0 28 22" aria-hidden="true"><circle cx="14" cy="11" r="8"/><text x="14" y="15" font-size="11">đ</text></svg><span>Tiền</span></button>
+          <button type="button" class="color-mode-btn" data-g="clean" role="tab"><svg class="ts-gi" viewBox="0 0 28 22" aria-hidden="true"><path d="M20 3.50 16 9M12 8.500l6 4.200-3 6H6.500c2.300-1.70 4.300-4.80 5.500-10.200zM10.50 18.500c1-1 1.500-2 1.900-3.300"/></svg><span>Dọn</span></button>
+        </div>
+        <div class="ts-group" data-g="case">
+          <span class="ts-label">Chữ</span>
+          <div class="ts-btns">
+            <button type="button" class="ts-btn" data-op="upper" title="VIẾT HOA TẤT CẢ"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><text x="14" y="19" font-size="17">AA</text><path class="k" d="M40 19V7M36 11l4-4 4 4"/></svg><small>Viết hoa</small></button>
+            <button type="button" class="ts-btn" data-op="lower" title="viết thường tất cả (giữ VNĐ, TP.HCM…)"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><text x="14" y="19" font-size="17">aa</text><path class="k" d="M40 7v12M36 15l4 4 4-4"/></svg><small>Viết thường</small></button>
+            <button type="button" class="ts-btn" data-op="title" title="Viết Hoa Đầu Mỗi Từ"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><text x="6" y="19" font-size="16" class="k">A</text><path class="m w" d="M13 18.5h7"/><text x="30" y="19" font-size="16" class="k">A</text><path class="m w" d="M37 18.5h7"/></svg><small>Hoa mỗi từ</small></button>
+            <button type="button" class="ts-btn" data-op="sentence" title="Viết hoa đầu câu"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><text x="6" y="19" font-size="16" class="k">A</text><path class="m w" d="M13 18.5h25"/><circle class="kf" cx="43" cy="18" r="1.8"/></svg><small>Hoa đầu câu</small></button>
+            <button type="button" class="ts-btn" data-op="toggle" title="Đảo hoa ⇄ thường (chữa lỗi quên tắt CapsLock: vIẾT → Viết)"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><text x="8" y="19" font-size="17">a</text><text x="40" y="19" font-size="17">A</text><path class="k" d="M18 10h12M27 7l3 3-3 3M30 17H18M21 14l-3 3 3 3"/></svg><small>Đảo hoa</small></button>
+            <button type="button" class="ts-btn" data-op="quotes" title="Nháy thẳng → nháy cong. Bỏ qua số đo inch và feet"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><text x="24" y="19" font-size="16" class="m">a</text><text x="10" y="26" font-size="26" class="k">“</text><text x="38" y="26" font-size="26" class="k">”</text></svg><small>Nháy cong</small></button>
+          </div>
+        </div>
+        <div class="ts-group" data-g="num">
+          <span class="ts-label">Số</span>
+          <div class="ts-btns">
+            <button type="button" class="ts-btn" data-op="swap" title="Đổi chỗ dấu . và , trong con số: 3000.000 ⇄ 3000,000 (không đụng dấu câu, ngày, giờ, số điện thoại)"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><text x="9" y="18" font-size="28" class="k">.</text><text x="39" y="18" font-size="28" class="k">,</text><path d="M18 10h12M27 7l3 3-3 3M30 17H18M21 14l-3 3 3 3"/></svg><small>Đổi chấm, phẩy</small></button>
+            <button type="button" class="ts-btn" data-op="group" title="Thêm dấu phân cách hàng nghìn: 3000000 → 3.000.000 (bỏ qua năm 2026, sửa nhóm lệch 3000.000)"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><text x="24" y="17.5" font-size="11.5">3<tspan class="k" font-size="15">.</tspan>000<tspan class="k" font-size="15">.</tspan>000</text></svg><small>Tách nghìn</small></button>
+            <button type="button" class="ts-btn" data-op="vn" title="Kiểu Việt: 1.000.000,5"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><rect x="1" y="7" width="15" height="11" rx="2" fill="#DA251D" stroke="none"/><path d="m8.5 8.8.9 2.700h2.800l-2.3 1.7.9 2.7-2.3-1.7-2.3 1.7.9-2.7-2.3-1.700h2.800z" fill="#FFDE3B" stroke="none"/><text x="35" y="17.5" font-size="13">1<tspan class="k">.</tspan>000</text></svg><small>Kiểu Việt</small></button>
+            <button type="button" class="ts-btn" data-op="en" title="Kiểu Anh: 1,000,000.5"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><rect x="1" y="7" width="15" height="11" rx="2" fill="#21468B" stroke="none"/><path d="M1.8 7.600l13.4 9.800M15.2 7.6 1.8 17.4" stroke="#fff" stroke-width="1.8"/><path d="M8.5 7v11M1 12.500h15" stroke="#fff" stroke-width="3.8" stroke-linecap="butt"/><path d="M8.5 7v11M1 12.500h15" stroke="#CF142B" stroke-width="2" stroke-linecap="butt"/><text x="35" y="17.5" font-size="13">1<tspan class="k">,</tspan>000</text></svg><small>Kiểu Anh</small></button>
+            <button type="button" class="ts-btn" data-op="ungroup" title="Bỏ dấu phân cách hàng nghìn: 3.000.000 → 3000000"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><text x="24" y="13.5" font-size="12.5">3000000</text><path class="k" d="M4 21h13M14 18l3 3-3 3M44 21H31M34 18l-3 3 3 3"/></svg><small>Viết liền</small></button>
+            <button type="button" class="ts-btn" data-op="frac" title="1/2 → ½, 3/4 → ¾. Bỏ qua ngày tháng"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><text x="6.5" y="17.5" font-size="13" class="m">1/2</text><path class="m" d="M20.5 13H27M24.3 10.3 27 13l-2.7 2.7"/><text x="39" y="11" font-size="11" class="k">1</text><path class="k" d="M34 13h10"/><text x="39" y="23.5" font-size="11" class="k">2</text></svg><small>Phân số</small></button>
+          </div>
+        </div>
+        <div class="ts-group" data-g="money">
+          <span class="ts-label">Tiền</span>
+          <div class="ts-btns">
+            <button type="button" class="ts-btn" data-op="money" title="Đồng bộ đ · VNĐ · VND · ₫ · đồng sau con số về đơn vị đã chọn"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><circle class="m" cx="4" cy="13" r="4.6"/><path class="m" d="M10 8.7a4.6 4.6 0 1 1 0 8.6"/><path class="m" d="M20.5 13H27M24.3 10.3 27 13l-2.7 2.7"/><circle class="k" cx="38" cy="13" r="8.5"/><text x="38" y="17" font-size="12" class="k">đ</text></svg><small>Cùng đơn vị</small></button>
+            <button type="button" class="ts-btn" data-op="kTr" title="300k → 300.000đ · 1,5tr → 1.500.000đ"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><text x="9" y="18.5" font-size="17" class="m">k</text><path class="m" d="M20.5 13H27M24.3 10.3 27 13l-2.7 2.7"/><text x="40" y="17.5" font-size="12" class="k">000</text></svg><small>Viết đủ số</small></button>
+            <div class="ts-unit"><span id="ts-cur-lab">Đổi về đơn vị</span><div class="ts-cur" id="ts-cur" role="radiogroup" aria-labelledby="ts-cur-lab"><button type="button" role="radio" data-cur="VNĐ">VNĐ</button><button type="button" role="radio" data-cur="VND">VND</button><button type="button" role="radio" data-cur="đồng">đồng</button><button type="button" role="radio" data-cur="đ">đ</button><button type="button" role="radio" data-cur="₫">₫</button></div></div>
+          </div>
+        </div>
+        <div class="ts-group" data-g="clean">
+          <span class="ts-label">Dọn</span>
+          <div class="ts-btns">
+            <button type="button" class="ts-btn" data-op="nfc" title="Chữ Việt bị tách dấu (dán từ Mac / Word / web) làm font hiện ô vuông, dấu lệch → gộp lại dạng dựng sẵn"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><text x="8" y="21" font-size="16" class="m">a</text><path class="m" d="m14 7 4-3"/><path class="m" d="M20.5 13H27M24.3 10.3 27 13l-2.7 2.7"/><text x="39" y="21" font-size="18">a</text><path class="k" d="m38 7.5 4-4" stroke-width="2.2"/></svg><small>Gộp dấu rời</small></button>
+            <button type="button" class="ts-btn" data-op="spaces" title="Bỏ khoảng trắng thừa, dấu cách trước , . : ; ! ? và ở đầu / cuối dòng"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><text x="5" y="18.5" font-size="16">a</text><text x="43" y="18.5" font-size="16">b</text><path class="k" d="M12 13h9M18 10l3 3-3 3M36 13h-9M30 10l-3 3 3 3"/></svg><small>Bỏ cách thừa</small></button>
+            <button type="button" class="ts-btn" data-op="tcvn3" title="Chữ gõ kiểu TCVN3 (font .VnTime, .VnArial…) bị lỗi khi đổi sang font Unicode → đổi sang Unicode. Nhớ đổi font sau đó"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><rect class="m" x="-2" y="4.5" width="16" height="17" rx="3" stroke-dasharray="3 2.6"/><text x="6" y="17" font-size="13" class="m">µ</text><path class="m" d="M20.5 13H27M24.3 10.3 27 13l-2.7 2.7"/><text x="39" y="19" font-size="18" class="k">à</text></svg><small>Font .VnTime</small></button>
+            <button type="button" class="ts-btn" data-op="vni" title="Chữ gõ kiểu VNI (font VNI-Times, VNI-Helve…) → Unicode. Nhớ đổi font sau đó"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><rect class="m" x="-2" y="4.5" width="16" height="17" rx="3" stroke-dasharray="3 2.6"/><text x="6" y="16.5" font-size="11" class="m">aø</text><path class="m" d="M20.5 13H27M24.3 10.3 27 13l-2.7 2.7"/><text x="39" y="19" font-size="18" class="k">à</text></svg><small>Font VNI</small></button>
+            <button type="button" class="ts-btn" data-op="unit" title="15m2 → 15m², 3cm3 → 3cm³"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><rect class="m" x="3" y="5" width="16" height="16" rx="2"/><path class="m" d="M3 13h16M11 5v16"/><text x="35" y="20" font-size="17">m<tspan class="k" font-size="12" dy="-6">2</tspan></text></svg><small>Mét vuông, khối</small></button>
+            <button type="button" class="ts-btn" data-op="dots" title="Ba dấu chấm → dấu ba chấm thật"><svg class="ts-ico" viewBox="-4 0 56 26" aria-hidden="true"><circle class="kf" cx="30" cy="17" r="2.4"/><circle class="kf" cx="37" cy="17" r="2.4"/><circle class="kf" cx="44" cy="17" r="2.4"/><text x="12" y="19" font-size="16" class="m">Aa</text></svg><small>Dấu ba chấm</small></button>
+          </div>
+        </div>
+        <div class="ts-preview" id="ts-preview" hidden>
+          <div class="ts-sum" id="ts-sum"></div>
+          <div class="ts-rows" id="ts-rows"></div>
+          <div class="ts-actions">
+            <button type="button" class="pdf-pill pdf-pill-btn" id="ts-cancel">Huỷ</button>
+            <button type="button" class="primary offset-apply-btn" id="ts-apply">Áp dụng</button>
+          </div>
+        </div>
+        <div class="rl-status ts-status" id="ts-status" role="status"></div>
+      </div>
+    </div>
+  </section>
+  <section data-pane="font" class="offset-lab-card tp-card" id="style-card" data-card="type-style">
+    <button type="button" class="tp-hd" data-tp="sty" aria-expanded="true" title="Các kiểu OpenType có trong font"><span>Kiểu</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 8 8-8 8"/></svg></button>
+    <div class="tp-pane" data-tpane="sty">
+      <div class="tp-head" id="tp-sty-head"></div>
+      <div class="tp-tiles" id="tp-tiles"></div>
+    </div>
+    <div class="rl-status tp-status" data-status role="status"></div>
+  </section>
+  <section data-pane="font" class="offset-lab-card tp-card" id="glyph-card" data-card="type-glyph">
+    <button type="button" class="tp-hd" data-tp="gly" aria-expanded="true" title="Mọi ký tự và biến thể của font"><span>Glyph</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 8 8-8 8"/></svg></button>
+    <div class="tp-pane" data-tpane="gly">
+      <input type="text" class="tp-in" id="tp-gq" placeholder="Tìm: a, mũi tên, 20AB" aria-label="Tìm glyph" autocomplete="off">
+      <div class="tp-chips" id="tp-cats"></div>
+      <div class="tp-quick" id="tp-quick" hidden></div>
+      <div class="tp-grid" id="tp-grid" data-fill="height"><div class="tp-grid-in" id="tp-grid-in"></div></div>
+      <div class="tp-ginfo"><span id="tp-ginfo"></span><button type="button" class="tp-link" id="tp-raw" hidden>Chèn dạng nét</button></div>
+    </div>
+    <div class="rl-status tp-status" data-status role="status"></div>
+  </section>
+  <script src="lib/CSInterface.js"></script>
+  <script src="bridge.js"></script>
+  <script src="btn-flow.js"></script>
+  <script src="seg-motion.js"></script>
+  <script src="text-swap.js"></script>
+  <script src="text-swap-panel.js"></script>
+  <script src="type-features.js"></script>
+  <script src="type-outline.js"></script>
+  <script src="type-host.js"></script>
+  <script src="type-store.js"></script>
+  <script src="type-weight.js"></script>
+  <script src="logo-drop.js"></script>
+  <script src="type-bullet.js"></script>
+  <script src="viet-words.js"></script>
+  <script src="viet-wrap.js"></script>
+  <script src="type-wrap.js"></script>
+  <script src="type-panel.js"></script>
+  <script src="power-ux.js"></script>
+  <script src="fill-height.js"></script>
+</body>
+</html>

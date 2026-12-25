@@ -50,8 +50,8 @@
         var canvas = document.createElement('canvas');
         var gl = null;
         try {
-            gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true, antialias: true }) ||
-                 canvas.getContext('experimental-webgl', { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+            gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: true }) ||
+                 canvas.getContext('experimental-webgl', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
         } catch (e) { gl = null; }
         if (!gl) return null;
 
@@ -82,6 +82,8 @@
             cachedImage = image;
             gl.bindTexture(gl.TEXTURE_2D, tex);
             gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+            // Nội suy trên màu đã nhân alpha để mép layer trong suốt không bị viền tối
+            gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -1075,6 +1077,7 @@
             zoomOut: function () { setZoomAt(zoom / 1.25); },
             zoomFit: zoomFit,
             zoomActual: zoomActual,
+            isDragging: function () { return !!drag; },
             getView: function () {
                 var imgW = model.state ? model.state.width : 1280;
                 return { zoom: zoom, zoomPercent: (rect.w / imgW) * 100, tool: model.tool };

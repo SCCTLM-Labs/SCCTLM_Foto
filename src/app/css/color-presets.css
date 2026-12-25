@@ -3,7 +3,7 @@
 .color-presets:empty { display: none; }
 .cp-open-raw {
     display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 36px; margin: 0 0 var(--panel-gap); padding: 6px 2px;
-    border: 0; border-radius: var(--r-lg); background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: #ffffff;
+    border: 0; border-radius: var(--r-lg); background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--x-ink);
     font: var(--fw-strong) var(--fs-sm)/16px var(--font-ui); white-space: nowrap; cursor: pointer;
     transition: transform 160ms cubic-bezier(.2, .8, .2, 1), background 160ms, box-shadow 160ms, color 160ms;
 }
@@ -12,6 +12,9 @@
 .cp-open-raw:hover svg { transform: scale(1.1); }
 .cp-open-raw:active { transform: scale(.98); }
 .cp-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+/* Panel thấp: 6 bộ màu về một hàng, khung cọ thấp lại, để tab Retouch hiện trọn mà không phải cuộn. */
+@media (max-height: 1079px) { .cp-groups { grid-template-columns: repeat(6, 1fr); gap: 5px; } }
+@media (max-height: 979px) { [data-card="brush"] .brush-preview { height: 58px; } }
 .cp-group {
     position: relative; display: block; width: 100%; min-width: 0; height: auto; margin: 0; padding: 0; border: 0;
     border-radius: 22%; background: transparent; cursor: pointer; transition: transform 120ms, filter 120ms;
@@ -32,13 +35,13 @@
 .cp-list[hidden] { display: none; }
 .cp-list::-webkit-scrollbar { width: 4px; }
 .cp-list::-webkit-scrollbar-track { background: transparent; }
-.cp-list::-webkit-scrollbar-thumb { border-radius: 2px; background: rgba(255, 255, 255, .18); }
-.cp-list::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .32); }
+.cp-list::-webkit-scrollbar-thumb { border-radius: 2px; background: var(--x-fill); }
+.cp-list::-webkit-scrollbar-thumb:hover { background: var(--x-fill); }
 
 /* Thẻ LUT kiểu Profile Browser của Camera Raw: ảnh preview phía trên, tên LUT ở thanh đáy */
 .cp-chip {
     display: flex; flex-direction: column; align-items: stretch; width: 100%; min-width: 0; height: auto; margin: 0; padding: 0;
-    overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--background); color: #d3d3d7;
+    overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--background); color: var(--x-mute);
     text-align: left; cursor: pointer; transition: border-color 120ms, background 120ms, transform 120ms;
 }
 .cp-thumb {
@@ -48,16 +51,16 @@
     display: block; width: 100%; height: 100%;
 }
 .cp-chip-label {
-    display: block; width: 100%; padding: 4px 6px; overflow: hidden; color: #d3d3d7;
+    display: block; width: 100%; padding: 4px 6px; overflow: hidden; color: var(--x-mute);
     font: var(--fw-regular) var(--fs-sm)/14px var(--font-ui); text-overflow: ellipsis; white-space: nowrap;
     transition: background 120ms, color 120ms;
 }
 .cp-chip:hover { border-color: var(--muted-2); background: var(--muted); }
-.cp-chip:hover .cp-chip-label { color: #ffffff; }
+.cp-chip:hover .cp-chip-label { color: var(--x-ink); }
 .cp-chip.is-unsupported { opacity: .35; cursor: not-allowed; }
 .cp-chip.is-unsupported:hover { border-color: var(--line); background: var(--background); }
 .cp-chip.is-mixed { border-color: var(--select); box-shadow: inset 0 0 0 1px var(--select); }
-.cp-chip.is-mixed .cp-chip-label { color: #ffffff; }
+.cp-chip.is-mixed .cp-chip-label { color: var(--x-ink); }
 .cp-chip.is-active, .cp-chip.is-active:hover { border-color: var(--select); background: var(--select); }
 .cp-chip.is-active .cp-chip-label, .cp-chip.is-active:hover .cp-chip-label { background: var(--select); color: var(--select-ink); font-weight: var(--fw-strong); }
 
@@ -69,7 +72,7 @@
     transition: border-color 120ms, background 120ms, color 120ms;
 }
 .cp-refresh svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.cp-refresh:hover { border-color: var(--muted-2); background: var(--muted); color: #ffffff; }
+.cp-refresh:hover { border-color: var(--muted-2); background: var(--muted); color: var(--x-ink); }
 .cp-refresh.is-loading svg { animation: cp-spin 700ms linear infinite; }
 @keyframes cp-spin { to { transform: rotate(360deg); } }
 
@@ -77,9 +80,9 @@
 .cp-mix-hint { margin: 6px 0 4px; color: var(--muted-foreground); font-size: var(--fs-sm); line-height: 14px; }
 .cp-mix-row { margin-top: 4px; padding: 5px 8px 4px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--background); }
 .cp-mix-head { display: flex; align-items: center; gap: 4px; }
-.cp-mix-name { flex: 1; min-width: 0; overflow: hidden; color: #ffffff; font-size: var(--fs-sm); text-overflow: ellipsis; white-space: nowrap; }
+.cp-mix-name { flex: 1; min-width: 0; overflow: hidden; color: var(--x-ink); font-size: var(--fs-sm); text-overflow: ellipsis; white-space: nowrap; }
 .cp-mix-remove { flex: 0 0 18px; width: 18px; height: 18px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); font-size: 14px; line-height: 18px; cursor: pointer; }
-.cp-mix-remove:hover { background: var(--muted); color: #ffffff; }
+.cp-mix-remove:hover { background: var(--muted); color: var(--x-ink); }
 .cp-mix-row .slider-row { margin-top: 2px; }
 .cp-mix-apply {
     display: block; float: none; width: 100%; height: var(--h-lg); margin: 8px 0 0; padding: 0; border: 0; border-radius: var(--r-full);

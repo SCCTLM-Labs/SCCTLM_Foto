@@ -204,6 +204,8 @@ assert.equal(P.resolveMode('auto', 4000, 1500), 'panorama');
 assert.equal(P.resolveMode('auto', 3000, 2000), 'perspective');
 assert.equal(P.spec.test({ v: 2, width: 3000, height: 2000, filePath: 'C:/tmp/a.png', borderAction: 'contentAware' }), true);
 assert.equal(P.spec.test({ v: 2, width: 3000, height: 2000, filePath: '', pngBase64: 'AAAA', borderAction: 'genFillSelect' }), true);
+assert.equal(P.spec.test({ v: 2, width: 3000, height: 2000, filePath: 'a.png', docId: 59, layerId: 12 }), true);
+assert.equal(P.spec.test({ v: 2, width: 3000, height: 2000, filePath: 'a.png', layerId: '12);x(' }), false);
 assert.equal(P.spec.test({ action: 'border', borderAction: 'autoCrop' }), true);
 assert.equal(P.spec.test({ action: 'border', borderAction: 'none' }), false);
 assert.equal(P.spec.test({ v: 1, width: 3000, height: 2000, filePath: 'a.png' }), false);

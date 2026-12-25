@@ -72,7 +72,7 @@ Tab identity colours (`data-color` on each `.tab-button`): Retouch `#4cc479`, Ar
 
 ## Layout
 
-- Panel width: 300px default and minimum (manifest + `PANEL_MIN_WIDTH` in `js/panel.js`); three equal columns with 4px gaps.
+- Panel width: 320px default, 260px minimum, 1200px maximum, same as SCCTLM Vector (manifest, `uxp/manifest.json`, `PANEL_MIN_WIDTH` in `js/panel.js`); three equal columns with 4px gaps.
 - Groups are dark cards whose title has a chevron; clicking it collapses the group (`js/section-collapse.js`).
 - The tab bar fits five tabs at 300px because only the active tab shows its label (see Components); `width: auto` on the buttons overrides the global `button { width: 10% }` in `style.css`.
 - Artboard, Perspective and Watermark action footers (`.ab-footer`, `.persp-footer`, `.ef-footer`) are sticky at the panel bottom so the primary button stays reachable; the Support tab opens from a heart icon-button in the header, not the tab bar.

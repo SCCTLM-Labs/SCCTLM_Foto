@@ -57,7 +57,7 @@
     color: var(--foreground);
 }
 .doc-ab-row:hover { background: var(--surface-hover); }
-.doc-ab-row.is-checked { background: rgba(255, 255, 255, .06); }
+.doc-ab-row.is-checked { background: var(--x-edge); }
 .doc-ab-row input { margin: 0; accent-color: var(--select); }
 .doc-ab-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .doc-ab-dim { flex: none; color: var(--muted-foreground); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }

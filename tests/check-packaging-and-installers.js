@@ -52,6 +52,18 @@ try {
   const stamped = JSON.parse(fs.readFileSync(path.join(tmpDist, 'ext', 'app', 'version.json'), 'utf8'));
   assert.equal(stamped.version, '0.4.0');
 
+  // The font scanner is the only program allowed in the package: exact bytes, exact place
+  const scanner = path.join(tmpDist, 'ext', 'app', 'sv', 'font-lab', 'bin', 'font-scan.exe');
+  const exe = fs.readFileSync(scanner);
+  const scan = (rel, bytes) => {
+    const dir = path.join(tmpDist, 'scan'), file = path.join(dir, rel);
+    fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, bytes);
+    execFileSync(process.execPath, [path.join(root, 'scripts', 'scan-native.mjs'), dir], { stdio: 'pipe' });
+  };
+  scan('app/sv/font-lab/bin/font-scan.exe', exe);
+  assert.throws(() => scan('app/sv/font-lab/bin/font-scan.exe', Buffer.concat([exe, Buffer.from([0])])));
+  assert.throws(() => scan('app/other.exe', exe));
+
   // Test sign-release.mjs with an ephemeral key
   const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
   const zipPath = path.join(tmpDist, 'app-v0.4.0.zip');

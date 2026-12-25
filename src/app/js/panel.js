@@ -3,7 +3,7 @@
     'use strict';
 
     var cs = new CSInterface();
-    var PANEL_MIN_WIDTH = 300;
+    var PANEL_MIN_WIDTH = 260;
     var ready = false;
     var busy = false;
     window.scctlmFotoIsBusy = function () { return busy; };
@@ -100,7 +100,9 @@
         frame: { valid: function (name) { return window.scctlmFotoExifFrame.spec.test(name); }, target: '$._ext_EXIFFRAME.run', passName: true, label: 'Watermark' },
         wm: { valid: function (name) { return window.scctlmFotoWmSpec.plan.test(name); }, target: '$._ext_WMDRAW.run', passName: true, label: 'Watermark' },
         // Lưới phối cảnh: spec đã qua window.scctlmFotoPerspective.spec; vẽ bằng jsx/perspective-draw.jsx. Không nằm trong Trước / Sau (lưới là guide, không phải retouch)
-        persp: { valid: function (name) { return window.scctlmFotoPerspective.spec.test(name); }, target: '$._ext_PERSPECTIVE.run', passName: true, label: 'Phối cảnh' }
+        persp: { valid: function (name) { return window.scctlmFotoPerspective.spec.test(name); }, target: '$._ext_PERSPECTIVE.run', passName: true, label: 'Phối cảnh' },
+        // Lưới 3D: các nét vector đã qua window.scctlmFotoBoxGridSpec.test; vẽ bằng jsx/box-grid.jsx
+        boxgrid: { valid: function (name) { return window.scctlmFotoBoxGridSpec.test(name); }, target: '$._ext_BOXGRID.run', passName: true, label: 'Lưới 3D' }
     };
     // Only WM (its own batch dialog), BPP/BPPRESET (brush setup), OPENRAW (opens the image) and BUGFIX run without an open image;
     // BA processes every open document, so it needs at least one.
@@ -232,6 +234,7 @@
     window.scctlmFotoRunWm = function (plan, done) { run('wm', plan, done); };
     // spec đã qua window.scctlmFotoPerspective.spec; vẽ nhóm layer lưới phối cảnh bằng jsx/perspective-draw.jsx
     window.scctlmFotoRunPerspective = function (spec, done) { run('persp', spec, done); };
+    window.scctlmFotoRunBoxGrid = function (spec, done) { run('boxgrid', spec, done); };
     // Cho module khác (js/brush-setup-controls.js, js/rim-color-controls.js) chạy lệnh $._ext_<name> và nhận kết quả
     window.scctlmFotoRunCommand = function (name, done, arg) { run('ext', name, done, arg); };
 
@@ -252,14 +255,11 @@
         });
     }
 
-    // Manifest size is only a default; Photoshop may remember an older, taller panel.
+    // Giữ nguyên chiều cao khung người dùng đang đặt: đổi theo nội dung làm panel co lại, không lấp hết cột panel.
+    // Photoshop nhớ bề rộng cũ của panel: chỉ nâng lên tối thiểu PANEL_MIN_WIDTH (khớp MinSize trong manifest)
     function fitHeight() {
-        if (!window.__adobe_cep__) return;
-        var panel = document.querySelector('.panel');
-        if (!panel) return;
-        var height = Math.ceil(panel.getBoundingClientRect().bottom + window.pageYOffset);
-        // Photoshop nhớ bề rộng cũ của panel: nâng lên tối thiểu PANEL_MIN_WIDTH (khớp MinSize trong manifest)
-        cs.resizeContent(Math.max(document.documentElement.clientWidth, PANEL_MIN_WIDTH), height);
+        if (!window.__adobe_cep__ || !window.innerHeight || window.innerWidth >= PANEL_MIN_WIDTH) return;
+        cs.resizeContent(PANEL_MIN_WIDTH, window.innerHeight);
     }
 
     // --- Cập nhật từ GitHub Release (logic trong js/github-updater.js) ---
@@ -353,7 +353,8 @@
         release = info;
         var label = document.querySelector('.panel-version');
         var button = document.querySelector('.update-button');
-        if (label) label.textContent = current ? 'v' + String(current).replace(/^v/, '') : '';
+        var build = window.scctlmFotoUpdater && window.scctlmFotoUpdater.installedBuild ? window.scctlmFotoUpdater.installedBuild(base) : '';
+        if (label) label.textContent = current ? 'v' + String(current).replace(/^v/, '') + (build ? ' · ' + build : '') : '';
         if (!button) return;
         button.classList.toggle('has-update', !!info);
         button.title = info ? 'Có bản mới v' + info.version + ' — bấm để cập nhật' :

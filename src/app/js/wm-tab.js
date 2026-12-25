@@ -253,7 +253,6 @@
         ui.apply.addEventListener('click', apply);
         ui.template.value = data.groups[0].id + '/' + data.groups[0].templates[0].id;
         fillOptions(templateOf(ui.template.value));
-        var tab = document.querySelector('.tab-button[data-tab="frame"]');
-        if (tab) tab.addEventListener('click', function () { readDocument(fillFromExif); });
+        document.addEventListener('card-shown', function (event) { if (event.detail.card === 'watermark') readDocument(fillFromExif); });
     };
 }());

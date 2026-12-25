@@ -1,15 +1,74 @@
 /*
  * PERSPECTIVE (Adaptive Wide Angle) - CEP ExtendScript host for the "Phoi canh" tab.
  * - info(): returns "id|width|height|mode" of the active document (or "").
- * - thumbnail(maxSide): exports a fast flattened RGB JPEG preview to temp folder.
- * - exportFull(): exports a full-resolution flattened RGB PNG to temp folder for full-res warping.
+ * - identity(): stable key of the active document, used to remember its constraint lines.
+ * - thumbnail(maxSide, byLayer): exports a fast preview to the temp folder: the flattened image (JPEG), or the
+ *   selected layer alone with transparency (PNG, reply gains "|layerId|encoded layer name").
+ * - exportFull(layerId): exports a full-resolution PNG of the flattened image, or of that layer alone.
  * - run(spec): places the warped RGBA PNG onto a new layer "Phoi canh (AWA)" at exact pixel alignment
- *   in a single history step, and optionally fills/selects/crops transparent borders.
+ *   in a single history step (directly above spec.layerId, which is then hidden, or on top), and optionally fills/selects/crops transparent borders.
  *   Also supports standalone border actions ({ action: 'border', borderAction, crop }).
  */
 $._ext_PERSPECTIVE = {
     LAYER_NAME: 'Ph\u1ED1i c\u1EA3nh (AWA)',
     BORDER_EXPAND_PX: 3,
+
+    activeLayerRef: function () {
+        var ref = new ActionReference();
+        ref.putEnumerated(charIDToTypeID('Lyr '), charIDToTypeID('Ordn'), charIDToTypeID('Trgt'));
+        return ref;
+    },
+
+    // Id of the selected layer, or 0 when it holds no pixels to warp (adjustment/fill layer, empty layer).
+    warpableLayerId: function (doc) {
+        try {
+            var desc = executeActionGet(this.activeLayerRef());
+            if (desc.hasKey(stringIDToTypeID('adjustment'))) return 0;
+            var b = doc.activeLayer.bounds;
+            if (b[2].as('px') <= b[0].as('px') || b[3].as('px') <= b[1].as('px')) return 0;
+            return desc.getInteger(stringIDToTypeID('layerID'));
+        } catch (e) {
+            return 0;
+        }
+    },
+
+    selectLayer: function (id) {
+        var desc = new ActionDescriptor(), ref = new ActionReference();
+        ref.putIdentifier(charIDToTypeID('Lyr '), id);
+        desc.putReference(charIDToTypeID('null'), ref);
+        desc.putBoolean(charIDToTypeID('MkVs'), false);
+        executeAction(charIDToTypeID('slct'), desc, DialogModes.NO);
+    },
+
+    // Copies the selected layer (or group) into a new document of the same size, at full opacity.
+    // Opacity and blend mode go back on the warped layer, so they are not applied twice.
+    copyActiveLayer: function (doc, name) {
+        var desc = new ActionDescriptor(), ref = new ActionReference();
+        ref.putClass(charIDToTypeID('Dcmn'));
+        desc.putReference(charIDToTypeID('null'), ref);
+        desc.putString(charIDToTypeID('Nm  '), name);
+        desc.putReference(charIDToTypeID('Usng'), this.activeLayerRef());
+        executeAction(charIDToTypeID('Mk  '), desc, DialogModes.NO);
+        var copy = app.activeDocument;
+        if (copy.id === doc.id) throw new Error('Kh\u00F4ng sao ch\u00E9p \u0111\u01B0\u1EE3c layer \u0111ang ch\u1ECDn.');
+        var layer = copy.activeLayer;
+        if (!layer.isBackgroundLayer) {
+            if (layer.allLocked) layer.allLocked = false;
+            layer.visible = true;
+            layer.opacity = 100;
+            layer.blendMode = BlendMode.NORMAL;
+        }
+        return copy;
+    },
+
+    // Puts the warped layer directly above its source, takes over its look and hides the source.
+    replaceLayer: function (warped, source) {
+        warped.move(source, ElementPlacement.PLACEBEFORE);
+        if (!!warped.grouped !== !!source.grouped) warped.grouped = !!source.grouped;
+        warped.opacity = source.opacity;
+        if (source.blendMode !== BlendMode.PASSTHROUGH) warped.blendMode = source.blendMode;
+        source.visible = false;
+    },
 
     hasSelection: function (doc) {
         try {
@@ -108,6 +167,11 @@ $._ext_PERSPECTIVE = {
             if (!file.exists) {
                 throw new Error('Kh\u00F4ng t\u00ECm th\u1EA5y \u1EA3nh t\u1EA1m sau khi u\u1ED1n ph\u1ED1i c\u1EA3nh.');
             }
+            var source = null;
+            if (spec.layerId) {
+                self.selectLayer(spec.layerId);
+                source = doc.activeLayer;
+            }
             tempDoc = app.open(file);
             var srcLayer = tempDoc.activeLayer;
             var srcBounds = srcLayer.bounds;
@@ -129,6 +193,11 @@ $._ext_PERSPECTIVE = {
                 dupLayer.translate(UnitValue(dx, 'px'), UnitValue(dy, 'px'));
             }
 
+            if (source) {
+                self.replaceLayer(dupLayer, source);
+                doc.activeLayer = dupLayer;
+            }
+
             if (spec.borderAction && spec.borderAction !== 'none') {
                 self.applyBorderAction(doc, spec.borderAction, spec.crop);
             }
@@ -147,6 +216,9 @@ $._ext_PERSPECTIVE = {
         app.preferences.rulerUnits = Units.PIXELS;
         var doc = app.activeDocument;
         if (spec.action !== 'border') {
+            if (spec.docId && doc.id !== spec.docId) {
+                throw new Error('Photoshop \u0111ang m\u1EDF \u1EA3nh kh\u00E1c, h\u00E3y l\u00E0m m\u1EDBi v\u00E0 \u00E1p d\u1EE5ng l\u1EA1i.');
+            }
             if (Math.round(doc.width.as('px')) !== spec.width || Math.round(doc.height.as('px')) !== spec.height) {
                 throw new Error('\u1EA2nh \u0111\u00E3 \u0111\u1ED5i k\u00EDch th\u01B0\u1EDBc, h\u00E3y l\u00E0m m\u1EDBi v\u00E0 \u00E1p d\u1EE5ng l\u1EA1i.');
             }
@@ -168,9 +240,28 @@ $._ext_PERSPECTIVE = {
         }
     },
 
-    thumbnail: function (maxSide) {
+    // Saved files keep their path; unsaved ones are only recognised while this Photoshop session runs.
+    identity: function () {
+        if (!app.documents.length) return '';
+        var doc = app.activeDocument;
+        try {
+            return 'file:' + encodeURI(doc.fullName.fsName);
+        } catch (e) {
+            if (!$.scctlmPerspectiveSession) $.scctlmPerspectiveSession = new Date().getTime();
+            return 'tmp:' + $.scctlmPerspectiveSession + ':' + doc.id;
+        }
+    },
+
+    pngOptions: function () {
+        var options = new PNGSaveOptions();
+        options.compression = 1;
+        options.interlaced = false;
+        return options;
+    },
+
+    thumbnail: function (maxSide, byLayer) {
         if (!app.documents.length) return 'SCCTLM_NO_DOCUMENT';
-        var units = app.preferences.rulerUnits, dialogs = app.displayDialogs, doc, copy = null, w, h, scale, file, options;
+        var units = app.preferences.rulerUnits, dialogs = app.displayDialogs, doc, copy = null, w, h, scale, file, options, layerId, layerName;
         try {
             app.preferences.rulerUnits = Units.PIXELS;
             app.displayDialogs = DialogModes.NO;
@@ -178,11 +269,20 @@ $._ext_PERSPECTIVE = {
             w = Math.round(doc.width.as('px'));
             h = Math.round(doc.height.as('px'));
             scale = Math.min(1, maxSide / Math.max(w, h));
-            file = new File(Folder.temp.fsName + '/scctlm-perspective-' + doc.id + '.jpg');
-            copy = doc.duplicate('scctlm-perspective-thumb', true);
+            if (byLayer) {
+                layerId = this.warpableLayerId(doc);
+                if (!layerId) return 'SCCTLM_BAD_LAYER';
+                layerName = doc.activeLayer.name;
+            }
+            file = new File(Folder.temp.fsName + '/scctlm-perspective-' + doc.id + (byLayer ? '.png' : '.jpg'));
+            copy = byLayer ? this.copyActiveLayer(doc, 'scctlm-perspective-thumb') : doc.duplicate('scctlm-perspective-thumb', true);
             if (copy.bitsPerChannel !== BitsPerChannelType.EIGHT) copy.bitsPerChannel = BitsPerChannelType.EIGHT;
             if (copy.mode !== DocumentMode.RGB) copy.changeMode(ChangeMode.RGB);
             if (scale < 1) copy.resizeImage(UnitValue(Math.max(1, Math.round(w * scale)), 'px'), UnitValue(Math.max(1, Math.round(h * scale)), 'px'), null, ResampleMethod.BICUBICSHARPER);
+            if (byLayer) {
+                copy.saveAs(file, this.pngOptions(), true, Extension.LOWERCASE);
+                return [file.fsName, w, h, doc.id, layerId, encodeURIComponent(layerName)].join('|');
+            }
             options = new JPEGSaveOptions();
             options.quality = 8;
             options.embedColorProfile = false;
@@ -198,9 +298,9 @@ $._ext_PERSPECTIVE = {
         }
     },
 
-    exportFull: function () {
+    exportFull: function (layerId) {
         if (!app.documents.length) return 'SCCTLM_NO_DOCUMENT';
-        var units = app.preferences.rulerUnits, dialogs = app.displayDialogs, doc, copy = null, w, h, file, options;
+        var units = app.preferences.rulerUnits, dialogs = app.displayDialogs, doc, copy = null, w, h, file;
         try {
             app.preferences.rulerUnits = Units.PIXELS;
             app.displayDialogs = DialogModes.NO;
@@ -208,13 +308,15 @@ $._ext_PERSPECTIVE = {
             w = Math.round(doc.width.as('px'));
             h = Math.round(doc.height.as('px'));
             file = new File(Folder.temp.fsName + '/scctlm-perspective-full-' + doc.id + '.png');
-            copy = doc.duplicate('scctlm-perspective-full', true);
+            if (layerId) {
+                try { this.selectLayer(layerId); } catch (eSel) { return 'SCCTLM_BAD_LAYER'; }
+                copy = this.copyActiveLayer(doc, 'scctlm-perspective-full');
+            } else {
+                copy = doc.duplicate('scctlm-perspective-full', true);
+            }
             if (copy.bitsPerChannel !== BitsPerChannelType.EIGHT) copy.bitsPerChannel = BitsPerChannelType.EIGHT;
             if (copy.mode !== DocumentMode.RGB) copy.changeMode(ChangeMode.RGB);
-            options = new PNGSaveOptions();
-            options.compression = 1;
-            options.interlaced = false;
-            copy.saveAs(file, options, true, Extension.LOWERCASE);
+            copy.saveAs(file, this.pngOptions(), true, Extension.LOWERCASE);
             return file.fsName + '|' + w + '|' + h + '|' + doc.id;
         } finally {
             if (copy) { try { copy.close(SaveOptions.DONOTSAVECHANGES); } catch (e) { } }

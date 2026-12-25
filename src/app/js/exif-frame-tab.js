@@ -200,14 +200,12 @@
         fillSelect(el.logoBrand, 'Chọn logo có sẵn…', templates.LOGOS);
         bind(root);
         renderPresets('');
-        var tab = document.querySelector('.tab-button[data-tab="frame"]');
-        if (tab) {
-            tab.addEventListener('click', function () {
-                window.scctlmFotoLoadFrameFonts(el.font, DEFAULT_FONT);
-                if (!state.touched) readDocument(fillFromExif);
-                else readDocument(function () { refresh(); });
-            });
-        }
+        document.addEventListener('card-shown', function (event) {
+            if (event.detail.card !== 'watermark') return;
+            window.scctlmFotoLoadFrameFonts(el.font, DEFAULT_FONT);
+            if (!state.touched) readDocument(fillFromExif);
+            else readDocument(function () { refresh(); });
+        });
         refresh();
     };
 }());

@@ -22,7 +22,7 @@ const P = window.scctlmFotoPerspective;
 
 // 1. Main panel tab button & compact launcher pane exist without Beta veil
 const tabs = [...html.matchAll(/<button class="tab-button[^"]*" role="tab" data-tab="([a-z]+)"/g)].map((m) => m[1]);
-assert.deepEqual(tabs, ['retouch', 'artboard', 'perspective', 'frame', 'explore'], 'tab order');
+assert.deepEqual(tabs, ['retouch', 'artboard', 'perspective', 'frame', 'tools', 'font'], 'tab order');
 assert.equal((html.match(/<div class="tab-pane" role="tabpanel" data-tab="perspective" hidden>/g) || []).length, 1, 'one hidden pane');
 const pane = html.slice(html.indexOf('data-tab="perspective" hidden>'), html.indexOf('data-tab="frame" hidden>'));
 assert.doesNotMatch(pane, /persp-beta-veil|is-beta/, 'Beta lock veil removed');
@@ -70,8 +70,8 @@ assert.deepEqual([Number(curv[1]), Number(curv[2])], [P.CURVATURE.min, P.CURVATU
 assert.match(winHtml, /<canvas class="pw-loupe" width="240" height="240"/, 'Detail loupe is 240x240');
 
 // 6. Standalone window scripts in dependency order & stylesheets linked
-const winOrder = ['CSInterface.js', 'perspective-geometry.js', 'perspective-preview.js', 'perspective-window.js'].map((name) => winHtml.indexOf('./js/' + name));
-assert.ok(winOrder.every((i) => i > 0) && winOrder[0] < winOrder[1] && winOrder[1] < winOrder[2] && winOrder[2] < winOrder[3], 'standalone script order');
+const winOrder = ['CSInterface.js', 'perspective-geometry.js', 'perspective-preview.js', 'perspective-history.js', 'perspective-window.js'].map((name) => winHtml.indexOf('./js/' + name));
+assert.ok(winOrder.every((i) => i > 0) && winOrder[0] < winOrder[1] && winOrder[1] < winOrder[2] && winOrder[2] < winOrder[3] && winOrder[3] < winOrder[4], 'standalone script order');
 assert.ok(winHtml.includes('href="css/perspective-window.css"'), 'standalone stylesheet linked');
 
 // 7. UXP dispatcher & modal dialog wiring

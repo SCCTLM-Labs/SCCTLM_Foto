@@ -70,9 +70,31 @@
     }
 
     function pollSoon() {
-        var pane = document.querySelector('.tab-pane[data-tab="perspective"]');
-        if (!pane || pane.hidden) return;
+        var card = document.querySelector('[data-card="perspective"]');
+        if (!card || card.offsetParent === null) return;
         if (Date.now() - lastSync > POLL_MS) syncDoc(false);
+    }
+
+    // CEP does not report a failed requestOpenExtension to the caller, so look the extension up first.
+    // An app-only update leaves the old manifest in place and Photoshop never registers the window.
+    function isWindowRegistered() {
+        try {
+            var list = cs.getExtensions([PERSPECTIVE_EXT_ID]);
+            if (!Array.isArray(list)) return true;
+            return list.some(function (ext) { return ext && ext.id === PERSPECTIVE_EXT_ID; });
+        } catch (e) {
+            return true; // lookup unavailable: let CEP try
+        }
+    }
+
+    // True when the installed manifest already declares the window and Photoshop only needs a restart.
+    function manifestDeclaresWindow() {
+        try {
+            var file = require('path').join(window.scctlmFotoExtDir, 'CSXS', 'manifest.xml');
+            return require('fs').readFileSync(file, 'utf8').indexOf('"' + PERSPECTIVE_EXT_ID + '"') >= 0;
+        } catch (e) {
+            return false;
+        }
     }
 
     function openStandaloneWindow() {
@@ -81,6 +103,12 @@
             return;
         }
         if (window.__adobe_cep__ && cs && typeof cs.requestOpenExtension === 'function') {
+            if (!isWindowRegistered()) {
+                status(manifestDeclaresWindow()
+                    ? 'Hãy khởi động lại Photoshop để dùng cửa sổ Phối cảnh.'
+                    : 'Bản cài thiếu cửa sổ Phối cảnh. Hãy cài lại bằng bộ cài mới từ trang GitHub của SCCTLM_Foto.', true);
+                return;
+            }
             try {
                 cs.requestOpenExtension(PERSPECTIVE_EXT_ID, '');
                 status('Đã mở cửa sổ Phối cảnh lớn');
@@ -145,12 +173,7 @@
             });
         });
 
-        var tabButton = document.querySelector('.tab-button[data-tab="perspective"]');
-        if (tabButton) {
-            tabButton.addEventListener('click', function () {
-                setTimeout(function () { syncDoc(false); }, 0);
-            });
-        }
+        document.addEventListener('card-shown', function (event) { if (event.detail.card === 'perspective') syncDoc(false); });
         window.addEventListener('focus', pollSoon);
         root.addEventListener('mouseenter', pollSoon);
         refreshDocNote();

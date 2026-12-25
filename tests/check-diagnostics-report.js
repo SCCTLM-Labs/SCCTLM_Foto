@@ -59,7 +59,7 @@ const many = diag.build({ core: { ready: false, totalMs: 1, photoshop: '', error
 assert.ok(many.length < 8000, `report stays small (${many.length})`);
 assert.match(many, /và 30 lỗi nữa/);
 
-// The panel wires it up: scripts load before panel.js, and the footer button exists
+// The panel wires it up: scripts load before panel.js, and Settings opens it
 const html = fs.readFileSync(path.join(__dirname, '../src/app/index.html'), 'utf8');
 const at = (name) => html.indexOf(`./js/${name}.js`);
 for (const name of ['color-mode-guard', 'error-messages', 'diagnostics-report', 'diagnostics-controls']) {
@@ -67,7 +67,8 @@ for (const name of ['color-mode-guard', 'error-messages', 'diagnostics-report', 
     assert.ok(fs.existsSync(path.join(__dirname, `../src/app/js/${name}.js`)));
 }
 assert.ok(at('dialog') < at('diagnostics-controls'), 'the shared dialog loads first');
-assert.match(html, /<footer class="panel-footer">[\s\S]*onclick="scctlmFotoOpenDiagnostics\(\)"[\s\S]*Chẩn đoán/);
+assert.match(fs.readFileSync(path.join(__dirname, '../src/app/js/app-settings-config.js'), 'utf8'), /diag:[^\n]*scctlmFotoOpenDiagnostics\(\)/);
+assert.ok(at('app-settings-config') > 0 && at('app-settings') > at('app-settings-config'), 'Chẩn đoán opens from Settings');
 assert.match(html, /css\/diagnostics\.css[\s\S]*css\/focus-ring\.css/, 'focus-ring.css stays the last stylesheet');
 
 console.log('check-diagnostics-report: OK');

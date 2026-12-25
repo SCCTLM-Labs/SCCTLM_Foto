@@ -450,8 +450,8 @@
     }
 
     function bindLifecycleEvents() {
-        document.addEventListener('tab-changed', function (ev) {
-            if (ev && ev.detail && ev.detail.tab === 'retouch' && activeGroup && isPanelVisible()) {
+        document.addEventListener('card-shown', function (ev) {
+            if (ev.detail.card === 'color' && activeGroup) {
                 syncSourceFromPhotoshop(false);
             }
         });

@@ -14,7 +14,7 @@
     var VIETNAMESE = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
     // Dấu hiệu chuỗi kỹ thuật: mã SCCTLM_XXX, File:/Line:, tên lỗi, đường dẫn, URL, "[object", "undefined"/"null"
     var TECHNICAL = /SCCTLM_[A-Z_]+\b|\bFile:|\bLine:|\b[a-z]*error\b|\bundefined\b|\bnull\b|\[object|\bat \S+:\d+|[A-Za-z]:[\\/]|\/Users\/|\(lỗi |https?:\/\//i;
-    var RETRY = 'Nếu lỗi lặp lại, mở Chẩn đoán ở cuối panel và gửi báo cáo cho SCCTLM.';
+    var RETRY = 'Nếu lỗi lặp lại, mở Cài đặt › Thông tin › Chẩn đoán và gửi báo cáo cho SCCTLM.';
 
     function textOf(raw) {
         if (raw && typeof raw === 'object') return String(raw.message !== undefined ? raw.message : '');

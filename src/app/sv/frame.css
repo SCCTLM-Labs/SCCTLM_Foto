@@ -1,0 +1,8 @@
+/* Riêng SF: card nằm trong iframe nên bỏ lề của panel SV, nền trong suốt để lộ nền panel SF. */
+html, body { background: transparent !important; }
+html body { margin: 0; padding: 0; }
+body > section[data-card]:first-of-type { margin-top: 0; }
+body > .pin-strip { display: none !important; }
+/* Photoshop không có Snap to Glyph và không xoay được từng chữ */
+.sf-off { display: none !important; } /* frame.js gắn; không dùng :has() vì Photoshop 2022 chạy Chromium 88 */
+#tp-pmenu[data-k="env"] { max-height: 240px; overflow-y: auto; }

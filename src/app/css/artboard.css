@@ -43,7 +43,7 @@
 }
 .ab2-album-seg .ab2-seg-btn { flex: 1 1 0; padding: 0 4px; }
 .ab2-doc .ab2-seg-btn { padding: 0 8px; }
-.ab2-card .ab2-seg-btn:hover { color: #ffffff; }
+.ab2-card .ab2-seg-btn:hover { color: var(--x-ink); }
 .ab2-card .ab2-seg-btn.is-active, .ab2-card .ab2-seg-btn.is-active:hover {
     background: var(--select);
     color: var(--select-ink);
@@ -61,7 +61,7 @@
     color: var(--muted-foreground);
     transition: color 140ms, border-color 140ms, background-color 140ms;
 }
-.ab2-card .ab2-icon-btn:hover { color: #ffffff; border-color: var(--muted-2); background: var(--surface-hover); }
+.ab2-card .ab2-icon-btn:hover { color: var(--x-ink); border-color: var(--muted-2); background: var(--surface-hover); }
 .ab2-card .ab2-icon-btn[aria-expanded="true"] { color: var(--ab2-accent); border-color: var(--ab2-accent); }
 .ab2-card .ab2-icon-btn svg { width: 14px; height: 14px; }
 
@@ -85,7 +85,7 @@
 .ab2-stage {
     position: relative;
     height: 132px;
-    border: 1px solid rgba(255, 255, 255, .06);
+    border: 1px solid var(--x-edge);
     border-radius: var(--r-md);
     background: #1b1b1b;
     overflow: hidden;
@@ -180,7 +180,7 @@
     font: var(--fw-strong) var(--fs-sm)/1 var(--font-ui);
     transition: background-color 160ms, color 160ms, box-shadow 160ms;
 }
-.ab2-card .ab2-cat > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ab2-card .ab2-cat > span { min-width: 0; line-height: 16px; overflow: hidden; text-overflow: ellipsis; }
 .ab2-cat-ic {
     flex: none;
     width: 14px;
@@ -219,7 +219,7 @@
     text-align: left;
     transition: border-color 140ms, background-color 140ms, color 140ms, transform 380ms var(--ease-pop);
 }
-.ab2-card .ab2-chip:hover:not(.on) { border-color: rgba(255, 255, 255, .28); background: var(--surface-hover); }
+.ab2-card .ab2-chip:hover:not(.on) { border-color: var(--x-fill); background: var(--surface-hover); }
 .ab2-card .ab2-chip:active { transform: scale(.94); transition-duration: 140ms, 140ms, 140ms, 80ms; }
 .ab2-card .ab2-chip.on, .ab2-card .ab2-chip.on:hover {
     background: var(--select);
@@ -227,11 +227,40 @@
     color: var(--select-ink);
 }
 .ab2-chip .ab2-shape { flex: 0 0 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; }
-.ab2-chip .ab2-shape i { display: block; border: 1.3px solid currentColor; border-radius: 2px; box-sizing: border-box; opacity: .85; }
 .ab2-chip .ab2-txt { min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
 .ab2-chip .ab2-txt b { font-size: var(--fs-sm); font-weight: var(--fw-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ab2-chip .ab2-txt small { font-size: var(--fs-xs); opacity: .72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .ab2-chip.star::after { content: "★"; position: absolute; right: 7px; top: 2px; font-size: 8px; color: #f7c948; }
+/* Ô icon của mọi nhóm khổ. Album nhiều ảnh: 5 ô một hàng; 6–10 ảnh thì hàng trên là kiểu A, hàng dưới kiểu B */
+.ab2-chips.is-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ab2-chips.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ab2-chips.is-five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ab2-chips.is-pairs { grid-auto-flow: column; grid-template-rows: repeat(2, auto); }
+.ab2-card .ab2-chip.ab2-tile {
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4px;
+    height: auto;
+    min-height: 62px;
+    padding: 7px 0 5px;
+    border-radius: var(--r-md);
+    text-align: center;
+}
+.ab2-tile b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font: var(--fw-strong) var(--fs-sm)/14px var(--font-ui); white-space: nowrap; }
+.ab2-tile small { margin-top: -3px; font-size: var(--fs-xs); line-height: 12px; opacity: .72; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ab2-tile .ab2-thumb { margin: auto 0; }
+.ab2-thumb { display: block; flex: none; max-width: 100%; }
+.ab2-thumb rect { fill: currentColor; opacity: .8; }
+.ab2-thumb rect.is-extra { opacity: .38; }
+.ab2-thumb .is-foot { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; opacity: .8; }
+/* Hình gợi ý khoét trên khung: nét cùng màu nền ô */
+.ab2-tile { --cut: var(--card); }
+.ab2-tile.on { --cut: var(--select); }
+.ab2-cut { fill: none; stroke: var(--cut); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.ab2-cut .is-cut-fill { fill: var(--cut); stroke: none; }
+.ab2-cut .is-ring { fill: currentColor; stroke-width: 2; }
+.ab2-cut text { fill: var(--cut); stroke: none; text-anchor: middle; font: 700 10px/1 var(--font-ui); }
+.ab2-tile.star::after { right: 4px; }
 .ab2-empty { grid-column: 1 / -1; padding: 6px 2px; color: var(--muted-foreground); font-size: var(--fs-sm); }
 
 /* Chế độ Tuỳ chỉnh */
@@ -297,7 +326,7 @@
 .ab2-card .ab2-bg {
     width: 20px;
     height: 20px;
-    border: 1px solid rgba(255, 255, 255, .25);
+    border: 1px solid var(--x-fill);
     border-radius: var(--r-full);
     transition: box-shadow 140ms, transform 120ms;
 }
@@ -316,7 +345,7 @@
     font: var(--fw-strong) var(--fs-sm)/22px var(--font-ui);
     transition: background-color 140ms, color 140ms, border-color 140ms;
 }
-.ab2-card .ab2-pill:hover { border-color: var(--muted-2); color: #ffffff; }
+.ab2-card .ab2-pill:hover { border-color: var(--muted-2); color: var(--x-ink); }
 .ab2-card .ab2-pill[aria-pressed="true"] { background: var(--select); border-color: transparent; color: var(--select-ink); }
 
 /* Nút tạo chính */

@@ -1,0 +1,46 @@
+/* Bảng màu dùng chung cho SCCTLM Vector và SCCTLM Foto. Giữ hai bản giống nhau. */
+/* 1. Bốn bộ màu lấy từ Mạc Họa Kỳ Studio (src/style.css). data-theme=auto: ui-theme.js tự tính từ nền Adobe. */
+:root { --x-frame: #323232; --x-tile: #3b3b3b; --x-field: #232323; --x-ctl: #464646; --x-ctl2: #525252; --x-fill: #646464; --x-ink: #f0f0f0; --x-mute: #b9b9bd; --x-sel: #e4e4e2; --x-onsel: #151515; --x-edge: #ffffff1a; }
+:root { --x-commit: #32c879; --x-commit-hi: #4bdc90; --x-on-commit: #0e3210; }
+[data-theme=dark] { --x-frame: #0d0d0e; --x-tile: #1c1c1e; --x-field: #111113; --x-ctl: #2b2b2e; --x-ctl2: #38383c; --x-fill: #4c4c51; --x-ink: #f5f5f6; --x-mute: #9b9ba1; --x-sel: #f3f3ee; --x-onsel: #111; --x-edge: #ffffff14; color-scheme: dark; }
+[data-theme=gray] { --x-frame: #3d3d3d; --x-tile: #535353; --x-field: #393939; --x-ctl: #454545; --x-ctl2: #616161; --x-fill: #747474; --x-ink: #f5f5f5; --x-mute: #dedede; --x-sel: #f3f3ee; --x-onsel: #111; --x-edge: #ffffff1c; color-scheme: dark; }
+[data-theme=mhk] { --x-frame: #082b2a; --x-tile: #0c3735; --x-field: #072423; --x-ctl: #144946; --x-ctl2: #1b5955; --x-fill: #2f716c; --x-ink: #f1fbf5; --x-mute: #a3c4bd; --x-sel: #f3f3ee; --x-onsel: #08211f; --x-edge: #ffffff14; color-scheme: dark; }
+[data-theme=light] { --x-frame: #d6d6d6; --x-tile: #f0f0f0; --x-field: #fff; --x-ctl: #e2e2e2; --x-ctl2: #d2d2d2; --x-fill: #a8a8a8; --x-ink: #141414; --x-mute: #565656; --x-sel: #141414; --x-onsel: #fff; --x-edge: #0000001f; color-scheme: light; }
+
+/* 2. Nối vào token sẵn có. SV: --muted là màu chữ phụ. SF: --muted là màu bề mặt. */
+[data-theme][data-app=sv] {
+  --bg: var(--x-frame) !important; --fg: var(--x-ink) !important; --muted: var(--x-mute) !important;
+  --field: var(--x-field) !important; --btn: var(--x-ctl) !important;
+  --surface: var(--x-tile) !important; --surface-hover: var(--x-ctl2) !important; --line: var(--x-edge) !important;
+  --control: var(--x-ctl) !important; --control-hover: var(--x-ctl2) !important; --control-line: var(--x-edge) !important;
+  --select: var(--x-sel) !important; --select-ink: var(--x-onsel) !important;
+  --commit: var(--x-commit) !important; --commit-hover: var(--x-commit-hi) !important;
+}
+[data-theme][data-app=sf] {
+  --panel: var(--x-frame) !important; --card: var(--x-tile) !important; --field: var(--x-field) !important;
+  --surface: var(--x-tile) !important; --surface-hover: var(--x-ctl2) !important; --line: var(--x-edge) !important;
+  --control: var(--x-ctl) !important; --control-hover: var(--x-ctl2) !important; --control-line: var(--x-edge) !important;
+  --muted: var(--x-ctl) !important; --muted-2: var(--x-ctl2) !important; --muted-foreground: var(--x-mute) !important;
+  --foreground: var(--x-ink) !important; --border: var(--x-edge) !important; --edge: var(--x-fill) !important;
+  --select: var(--x-sel) !important; --select-ink: var(--x-onsel) !important;
+  --tab-track: var(--x-tile) !important; --tab-track-hover: var(--x-ctl2) !important;
+  --commit: var(--x-commit) !important; --commit-hover: var(--x-commit-hi) !important;
+}
+
+/* Chữ trên tab màu luôn tối; chữ báo lỗi / xong đủ đậm trên nền sáng */
+[data-app=sf] .tab-bar .tab-button.is-active { color: #151515 !important; }
+.scb-light .panel-status.is-error, .scb-light .rl-status.err { color: #b3261e !important; }
+.scb-light .rl-summary.is-clean, .scb-light .rl-summary.is-clean b, .scb-light .rl-empty.is-clean b { color: #157a45 !important; }
+.scb-light .ab2-cap b, .scb-light .lnl-angle-box b, .scb-light .lnl-angle-box input { color: #fff !important; }
+.scb-light .lnl-angle-box { color: #cfcfcf !important; }
+/* Khung xem trước có hình trắng: giữ nền tối ở chế độ sáng */
+.scb-light .ll-preview-box { background: #2b2b2b; border-radius: 8px; }
+.scb-light[data-app=sv] { --green-text: #055a2f !important; --green-accent: #1f9d55 !important; --err: #a80008 !important; }
+.scb-dark[data-app=sv] { --green-text: #3ee690 !important; --green-accent: #35c779 !important; --err: #ff7378 !important; }
+.scb-light .qr-tip { color: #14532d; }
+.scb-light .qr-tip.warn { color: #8a2c12; }
+.scb-light .se-stage-n, .scb-light .se-stage-pts, .scb-light .se-stage-meta { color: #cfcfcf; }
+[data-theme=gray][data-app=sv] { --err: #ff9da1 !important; }
+/* Nét cọ xem trước màu trắng: khung giữ nền tối. */
+[data-app=sf] .brush-preview { background: #232323; }
+.scb-light .group .brush-swatch, .scb-light .group .rim-swatch { box-shadow: 0 0 0 1px rgba(0,0,0,.22); }

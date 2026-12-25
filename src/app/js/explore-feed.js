@@ -1,4 +1,4 @@
-/* Tab Khám phá: tải và phân tích feed RSS của kênh YouTube SCCTLM (không cần API key).
+/* Trang Khám phá trong Cài đặt: tải và phân tích feed RSS của kênh YouTube SCCTLM (không cần API key).
  * Thuần logic, không đụng DOM. */
 (function () {
     'use strict';

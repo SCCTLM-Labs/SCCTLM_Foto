@@ -63,5 +63,5 @@
     color: var(--foreground); font: var(--fw-strong) var(--fs-xs)/var(--h-md) var(--font-ui);
     transition: background 120ms;
 }
-.persp .persp-quick-btn:hover { background: var(--control-hover); color: #ffffff; }
+.persp .persp-quick-btn:hover { background: var(--control-hover); color: var(--x-ink); }
 .persp .persp-quick-btn:active { transform: translateY(1px); }

@@ -109,7 +109,7 @@
 #lg-card .handle { cursor: ew-resize; outline: none; }
 #lg-card .h-margin { fill: var(--g-margin); }
 #lg-card .h-gutter { fill: var(--g-guide); }
-#lg-card .handle:focus-visible { stroke: #fff; stroke-width: 2px; }
+#lg-card .handle:focus-visible { stroke: var(--x-ink); stroke-width: 2px; }
 #lg-card .handle.hidden { display: none; }
 #lg-card .drag-tip { position: absolute; top: 5px; left: 50%; padding: 2px 7px; border-radius: 10px; background: #111; color: #fff; font-size: var(--fs-xs); transform: translateX(-50%); pointer-events: none; }
 

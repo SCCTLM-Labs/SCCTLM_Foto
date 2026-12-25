@@ -700,6 +700,8 @@
         if (!Number.isInteger(spec.width) || !Number.isInteger(spec.height)) return false;
         if (spec.width < 1 || spec.height < 1 || spec.width > MAX_SIDE || spec.height > MAX_SIDE) return false;
         if (typeof spec.filePath !== 'string' || (!spec.filePath && typeof spec.pngBase64 !== 'string')) return false;
+        if (spec.docId !== undefined && !Number.isInteger(spec.docId)) return false;
+        if (spec.layerId !== undefined && !(Number.isInteger(spec.layerId) && spec.layerId > 0)) return false;
         if (spec.borderAction !== undefined && BORDER_ACTIONS.indexOf(spec.borderAction) === -1) return false;
         if (spec.crop && (
             !finite(spec.crop.left) || !finite(spec.crop.top) ||

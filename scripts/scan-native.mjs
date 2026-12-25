@@ -2,7 +2,16 @@
 // Usage: node scripts/scan-native.mjs <dir> [<dir>...]
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+
+// The only native file allowed, pinned by path and SHA-256 (same file as SCCTLM_Vector). It is a Windows program that only
+// Windows starts, so it never makes macOS ask for Rosetta. After rebuilding it, update the hash here.
+const ALLOWED = new Map([['app/sv/font-lab/bin/font-scan.exe', 'fc188a8653992e46ce272a9fe88b9e9bd607e8f1ec664b56f3c55b277a83f667']]);
+function allowed(dir, file) {
+  const want = ALLOWED.get(path.relative(dir, file).split(path.sep).join('/'));
+  return Boolean(want) && crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') === want;
+}
 
 const BAD_EXTENSIONS = new Set(['.node', '.dll', '.exe', '.dylib', '.so', '.a', '.lib', '.bundle', '.sys']);
 
@@ -25,6 +34,7 @@ function walk(dir, out = []) {
 export function scanDir(dir) {
   const offenders = [];
   for (const file of walk(dir)) {
+    if (allowed(dir, file)) continue;
     const ext = path.extname(file).toLowerCase();
     if (BAD_EXTENSIONS.has(ext)) { offenders.push(`${file}: native extension ${ext}`); continue; }
     const fd = fs.openSync(file, 'r');
