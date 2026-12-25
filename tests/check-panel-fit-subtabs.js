@@ -27,7 +27,7 @@ for (const sub of ['create', 'grid', 'doc']) {
     assert.match(html, new RegExp('data-sub="' + sub + '"'), 'Artboard subtab button ' + sub);
     assert.match(html, new RegExp('data-sub-panel="' + sub + '"'), 'Artboard subtab panel ' + sub);
 }
-assert.match(html, /class="support-grid"/, 'Support QRs wrapped in .support-grid');
+assert.match(read('src/app/js/app-settings.js'), /class="scs-qrs"/, 'Support QRs live in Settings');
 assert.match(html, /id="lg-auto-apply"/, 'Auto-layout has Áp vào artboard button');
 assert.match(layoutCss, /\.panel\s*\{[\s\S]*?overflow:\s*visible;/, '.panel overrides legacy overflow: hidden');
 assert.match(layoutCss, /\[data-sub-panel\]\[hidden\]\s*\{\s*display:\s*none\s*!important;/, '[data-sub-panel][hidden] forces display: none over .ab2-card flex');

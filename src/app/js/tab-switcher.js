@@ -1,9 +1,9 @@
-/* Chuyển tab của panel (Retouch, Artboard, Phối cảnh, Watermark, Khám phá, Ủng hộ): mỗi .tab-button[data-tab] (và nút Ủng hộ trên header) hiện .tab-pane cùng data-tab. */
+/* Chuyển tab của panel (Retouch, Artboard, Phối cảnh, Watermark): mỗi .tab-button[data-tab] hiện .tab-pane cùng data-tab. */
 (function () {
     'use strict';
 
     function select(name) {
-        var buttons = document.querySelectorAll('.tab-button, .support-button');
+        var buttons = document.querySelectorAll('.tab-button');
         var panes = document.querySelectorAll('.tab-pane');
         if (document.body) document.body.setAttribute('data-tab', name);
         Array.prototype.forEach.call(buttons, function (button) {
@@ -24,13 +24,14 @@
         if (window.PanelFit && window.PanelFit.refit) window.PanelFit.refit();
     }
 
+    window.scctlmFotoSelectTab = select;
     window.scctlmFotoInitTabs = function () {
         if (document.body && !document.body.getAttribute('data-tab')) {
             var active = document.querySelector('.tab-button.is-active');
             document.body.setAttribute('data-tab', (active && active.getAttribute('data-tab')) || 'retouch');
         }
         document.addEventListener('click', function (event) {
-            var button = event.target.closest ? event.target.closest('.tab-button, .support-button') : null;
+            var button = event.target.closest ? event.target.closest('.tab-button') : null;
             if (button) select(button.getAttribute('data-tab'));
         });
     };

@@ -43,7 +43,7 @@
 }
 .ab2-album-seg .ab2-seg-btn { flex: 1 1 0; padding: 0 4px; }
 .ab2-doc .ab2-seg-btn { padding: 0 8px; }
-.ab2-card .ab2-seg-btn:hover { color: #ffffff; }
+.ab2-card .ab2-seg-btn:hover { color: var(--x-ink); }
 .ab2-card .ab2-seg-btn.is-active, .ab2-card .ab2-seg-btn.is-active:hover {
     background: var(--select);
     color: var(--select-ink);
@@ -61,7 +61,7 @@
     color: var(--muted-foreground);
     transition: color 140ms, border-color 140ms, background-color 140ms;
 }
-.ab2-card .ab2-icon-btn:hover { color: #ffffff; border-color: var(--muted-2); background: var(--surface-hover); }
+.ab2-card .ab2-icon-btn:hover { color: var(--x-ink); border-color: var(--muted-2); background: var(--surface-hover); }
 .ab2-card .ab2-icon-btn[aria-expanded="true"] { color: var(--ab2-accent); border-color: var(--ab2-accent); }
 .ab2-card .ab2-icon-btn svg { width: 14px; height: 14px; }
 
@@ -85,7 +85,7 @@
 .ab2-stage {
     position: relative;
     height: 132px;
-    border: 1px solid rgba(255, 255, 255, .06);
+    border: 1px solid var(--x-edge);
     border-radius: var(--r-md);
     background: #1b1b1b;
     overflow: hidden;
@@ -219,7 +219,7 @@
     text-align: left;
     transition: border-color 140ms, background-color 140ms, color 140ms, transform 380ms var(--ease-pop);
 }
-.ab2-card .ab2-chip:hover:not(.on) { border-color: rgba(255, 255, 255, .28); background: var(--surface-hover); }
+.ab2-card .ab2-chip:hover:not(.on) { border-color: var(--x-fill); background: var(--surface-hover); }
 .ab2-card .ab2-chip:active { transform: scale(.94); transition-duration: 140ms, 140ms, 140ms, 80ms; }
 .ab2-card .ab2-chip.on, .ab2-card .ab2-chip.on:hover {
     background: var(--select);
@@ -297,7 +297,7 @@
 .ab2-card .ab2-bg {
     width: 20px;
     height: 20px;
-    border: 1px solid rgba(255, 255, 255, .25);
+    border: 1px solid var(--x-fill);
     border-radius: var(--r-full);
     transition: box-shadow 140ms, transform 120ms;
 }
@@ -316,7 +316,7 @@
     font: var(--fw-strong) var(--fs-sm)/22px var(--font-ui);
     transition: background-color 140ms, color 140ms, border-color 140ms;
 }
-.ab2-card .ab2-pill:hover { border-color: var(--muted-2); color: #ffffff; }
+.ab2-card .ab2-pill:hover { border-color: var(--muted-2); color: var(--x-ink); }
 .ab2-card .ab2-pill[aria-pressed="true"] { background: var(--select); border-color: transparent; color: var(--select-ink); }
 
 /* Nút tạo chính */

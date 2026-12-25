@@ -1,5 +1,5 @@
 /* --- Tab Watermark --- */
-.exif-frame { font-family: var(--font-ui); color: #ffffff; }
+.exif-frame { font-family: var(--font-ui); color: var(--x-ink); }
 /* Đặt lại luật `button` toàn cục của style.css; :where() giữ độ ưu tiên thấp để class bên dưới luôn thắng */
 :where(.exif-frame) button, :where(.exif-frame) button:hover, :where(.exif-frame) button:active {
     float: none; width: auto; height: auto; margin: 0; padding: 0; overflow: visible;
@@ -10,15 +10,15 @@
 .exif-frame .ef-sub { margin: 2px 0 8px; color: var(--muted-foreground); font-size: var(--fs-sm); }
 
 .exif-frame input, .exif-frame select { box-sizing: border-box; margin: 0; font-family: inherit; }
-.exif-frame .ef-field { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: #d3d3d7; font-size: var(--fs-sm); }
+.exif-frame .ef-field { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--x-mute); font-size: var(--fs-sm); }
 .exif-frame .ef-field > span { flex: 0 0 56px; min-width: 0; }
 .exif-frame .ef-field input, .exif-frame .ef-field select {
     flex: 1; width: 0; min-width: 0; height: var(--h-md); padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-full);
-    background: var(--background); color: #ffffff; font-size: var(--fs-sm); font-weight: var(--fw-strong);
+    background: var(--background); color: var(--x-ink); font-size: var(--fs-sm); font-weight: var(--fw-strong);
 }
 .exif-frame .ef-field input::placeholder { color: var(--muted-foreground); font-weight: 400; }
 .exif-frame input:focus, .exif-frame select:focus { border-color: var(--muted-foreground); outline: none; }
-.exif-frame select option { background: var(--background); color: #ffffff; }
+.exif-frame select option { background: var(--background); color: var(--x-ink); }
 
 /* Ô chọn: bỏ mũi tên gốc, vẽ mũi tên riêng; không viền focus màu mà chỉ sáng viền lên */
 .exif-frame .ef-field select {
@@ -31,7 +31,7 @@
 .exif-frame .ef-row .ef-field select { padding: 0 26px 0 10px; background-position: right 8px center; }
 .exif-frame select option, .exif-frame select optgroup { padding: 6px 10px; font-size: 11.5px; }
 .exif-frame select optgroup { color: var(--muted-foreground); font-style: normal; font-weight: 600; }
-.exif-frame select optgroup option { color: #ffffff; font-weight: 400; }
+.exif-frame select optgroup option { color: var(--x-ink); font-weight: 400; }
 .exif-frame input[type="number"]::-webkit-inner-spin-button, .exif-frame input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
 .exif-frame .ef-row { display: flex; gap: 8px; }
@@ -42,11 +42,11 @@
 
 /* Nút đọc lại EXIF nằm bên phải tiêu đề nhóm */
 .exif-frame .ef-reload { float: right; width: 18px; height: 18px; margin-top: -1px; color: var(--muted-foreground); transition: color 140ms; }
-.exif-frame .ef-reload:hover { color: #ffffff; }
+.exif-frame .ef-reload:hover { color: var(--x-ink); }
 .exif-frame .ef-reload svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .exif-frame .ef-footer { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
-.exif-frame .ef-summary-row { display: flex; align-items: center; gap: 6px; color: #ffffff; font-size: var(--fs-sm); }
+.exif-frame .ef-summary-row { display: flex; align-items: center; gap: 6px; color: var(--x-ink); font-size: var(--fs-sm); }
 .exif-frame .ef-summary-icon { flex: 0 0 16px; width: 16px; height: 16px; fill: var(--primary); stroke: none; }
 .exif-frame .ef-summary-icon path { fill: none; stroke: var(--primary-foreground); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .exif-frame .ef-summary-icon.is-empty { fill: var(--muted); }
@@ -74,13 +74,13 @@
 /* Chuyển giữa mẫu gốc và tự tạo */
 .exif-frame .ef-mode { display: flex; margin: 8px 0; padding: 4px; border-radius: var(--r-full); background: var(--field); }
 .exif-frame .ef-mode-btn { flex: 1; height: 22px; border-radius: var(--r-full); color: var(--muted-foreground); font: var(--fw-strong) var(--fs-sm)/22px var(--font-ui); transition: background 150ms, color 150ms; }
-.exif-frame .ef-mode-btn:hover { color: #ffffff; }
+.exif-frame .ef-mode-btn:hover { color: var(--x-ink); }
 .exif-frame .ef-mode-btn.is-active, .exif-frame .ef-mode-btn.is-active:hover { background: var(--ink); color: var(--on-ink); }
 
 /* Canh chữ */
 .exif-frame .ef-segment { display: flex; margin-top: 8px; padding: 4px; border-radius: var(--r-full); background: var(--field); }
 .exif-frame .ef-align { flex: 1; height: 22px; border-radius: var(--r-full); color: var(--muted-foreground); font: var(--fw-strong) var(--fs-sm)/22px var(--font-ui); transition: background 150ms, color 150ms; }
-.exif-frame .ef-align:hover { color: #ffffff; }
+.exif-frame .ef-align:hover { color: var(--x-ink); }
 .exif-frame .ef-align.is-active, .exif-frame .ef-align.is-active:hover { background: var(--ink); color: var(--on-ink); }
 
 /* Ô chọn màu: chỉ hiện ô màu, không viền mặc định của trình duyệt */
@@ -93,7 +93,7 @@
 .exif-frame .ef-bg-row .ef-field { flex: 1; min-width: 0; }
 .exif-frame .ef-bg-row .ef-bg-color { margin-top: 8px; }
 .exif-frame .ef-eyedropper { flex: 0 0 var(--h-md); height: var(--h-md); margin-top: 8px; border: 1px solid var(--btn-line); border-radius: 999px; color: var(--muted-foreground); transition: color 140ms, background 140ms; }
-.exif-frame .ef-eyedropper:hover { color: #ffffff; }
+.exif-frame .ef-eyedropper:hover { color: var(--x-ink); }
 .exif-frame .ef-eyedropper.is-picking { background: var(--edge); border-color: var(--muted-foreground); }
 .exif-frame .ef-eyedropper svg { width: 15px; height: 15px; margin: 0 auto; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .exif-frame input:disabled, .exif-frame select:disabled, .exif-frame .ef-eyedropper:disabled { opacity: .4; cursor: default; }
@@ -102,13 +102,13 @@
 .exif-frame .ef-logo-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
 .exif-frame .ef-logo-pick, .exif-frame .ef-preset-save {
     flex: 0 0 auto; height: var(--h-md); padding: 0 14px; border: 1px solid var(--btn-line); border-radius: 999px; background: var(--background);
-    color: #ffffff; font-size: 11.5px; font-weight: 600; transition: background 140ms, border-color 140ms;
+    color: var(--x-ink); font-size: 11.5px; font-weight: 600; transition: background 140ms, border-color 140ms;
 }
 .exif-frame .ef-logo-pick:hover, .exif-frame .ef-preset-save:hover { border-color: var(--muted-2); background: var(--muted); }
 .exif-frame .ef-logo-name { flex: 1; min-width: 0; overflow: hidden; color: var(--muted-foreground); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .exif-frame .ef-logo-clear, .exif-frame .ef-preset-delete { flex: 0 0 24px; height: 24px; border-radius: 999px; color: var(--muted-foreground); transition: color 140ms; }
 .exif-frame .ef-logo-clear[hidden] { display: none; }
-.exif-frame .ef-logo-clear:hover, .exif-frame .ef-preset-delete:hover { color: #ffffff; }
+.exif-frame .ef-logo-clear:hover, .exif-frame .ef-preset-delete:hover { color: var(--x-ink); }
 .exif-frame .ef-logo-clear svg, .exif-frame .ef-preset-delete svg { display: block; width: 14px; height: 14px; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .exif-frame .ef-preset-delete:disabled { opacity: .3; cursor: default; }
 .exif-frame .ef-preset-name { flex: 1; min-width: 0; }
