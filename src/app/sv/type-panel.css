@@ -279,7 +279,7 @@ body .tp-card .tp-wtrack input { -webkit-appearance: none; appearance: none; pos
 .tp-wr-words { padding: 8px; border-radius: var(--r-md); background: var(--x-field, var(--field)); font-size: var(--fs-sm); }
 .tp-wr-list { max-height: 116px; overflow: auto; }
 .tp-wr-list p { margin: 0 0 4px; line-height: 24px; }
-.tp-wr-c { padding: 3px 7px; border-radius: 6px; background: color-mix(in srgb, var(--ts-ac) 22%, transparent); color: var(--x-ink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.tp-wr-c { padding: 3px 7px; border-radius: 6px; background: rgba(76, 196, 121, .22); background: color-mix(in srgb, var(--ts-ac) 22%, transparent); color: var(--x-ink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .tp-card .tp-wr-list button { height: 20px; min-height: 0; padding: 0; border: 0; background: none; vertical-align: middle; cursor: pointer; position: relative; }
 .tp-card .tp-wr-list button.in { width: 9px; }
 .tp-card .tp-wr-list button.out { width: 13px; }

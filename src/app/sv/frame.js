@@ -27,6 +27,14 @@
     root.style.colorScheme = from.style.colorScheme;
     ['scb-light', 'scb-dark'].forEach(function (c) { root.classList.toggle(c, from.classList.contains(c)); });
   }
+  // Hàng Snap to Glyph và ô Xoay: Photoshop không có, ẩn bằng lớp sf-off trong frame.css.
+  document.addEventListener('DOMContentLoaded', function () {
+    [['tp-snap', '.tp-tool'], ['tp-n-rot', '.tp-f']].forEach(function (r) {
+      var el = document.getElementById(r[0]), box = el && el.closest(r[1]);
+      if (box) box.classList.add('sf-off');
+    });
+  });
+
   if (host) {
     theme();
     new MutationObserver(theme).observe(host.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style', 'class'] });
