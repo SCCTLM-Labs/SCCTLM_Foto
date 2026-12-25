@@ -27,7 +27,9 @@ for (const sub of ['create', 'grid', 'doc']) {
     assert.match(html, new RegExp('data-sub="' + sub + '"'), 'Artboard subtab button ' + sub);
     assert.match(html, new RegExp('data-sub-panel="' + sub + '"'), 'Artboard subtab panel ' + sub);
 }
-assert.match(read('src/app/js/app-settings.js'), /class="scs-qrs"/, 'Support QRs live in Settings');
+assert.match(read('src/app/js/app-settings.js'), /open\('give', giveBtn\)/, 'The heart opens the Support page in Settings');
+assert.match(read('src/app/js/app-settings-config.js'), /n: 'Mạc Họa Kỳ'[^\n]*own: 'TRAN THI THUONG', bank: 'TPBank'/, 'The TPBank QR names Mạc Họa Kỳ');
+assert.doesNotMatch(read('src/app/css/app-settings.css').split('prefers-reduced-motion').pop(), /display: none/, 'Settings stays visible when Windows animations are off');
 assert.match(html, /id="lg-auto-apply"/, 'Auto-layout has Áp vào artboard button');
 assert.match(layoutCss, /\.panel\s*\{[\s\S]*?overflow:\s*visible;/, '.panel overrides legacy overflow: hidden');
 assert.match(layoutCss, /\[data-sub-panel\]\[hidden\]\s*\{\s*display:\s*none\s*!important;/, '[data-sub-panel][hidden] forces display: none over .ab2-card flex');

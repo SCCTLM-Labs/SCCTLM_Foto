@@ -9,11 +9,15 @@
 
     w.AppSettingsConfig = {
         id: 'sf', short: 'Foto', host: 'Photoshop', themeShort: 'Theo Ps', minWidth: 260, apps: 'img/apps/',
-        version: '.panel-version', update: '.update-button', reload: '.reload-panel', give: '.donate-button',
+        version: '.panel-version', update: '.update-button', reload: '.reload-panel', heart: '.donate-button',
         logo: 'img/logo.svg', preview: [['Độ sáng', 40], ['Làm mịn', 25]], go: 'Làm da tự động',
         news: 'https://github.com/SCCTLM-Labs/SCCTLM_Foto/releases/latest', issues: 'https://github.com/SCCTLM-Labs/SCCTLM_Foto/issues',
         license: 'SCCTLM Foto: bản quyền theo LICENSE và NOTICE của dự án.',
-        qr: [['img/support-qr.png', 'TRAN THI THUONG', 'TPBank · 9897.6386.789'], ['img/support-qr-techcombank.png', 'NGUYEN HONG DUC', 'Techcombank · 3886.0510.2002']],
+        // Người nhận ủng hộ: tên hiện trên thẻ, rồi tới chủ tài khoản đúng như ngân hàng ghi.
+        give: [
+            { n: 'Mạc Họa Kỳ', r: 'Ý tưởng, thiết kế UI/UX', a: 'team-mhk.jpg', qr: 'img/support-qr.png', own: 'TRAN THI THUONG', bank: 'TPBank', no: '9897.6386.789' },
+            { n: 'Hồng Đức Dev', r: 'Lập trình, phát hành', a: 'team-duc.jpg', qr: 'img/support-qr-techcombank.png', own: 'NGUYEN HONG DUC', bank: 'Techcombank', no: '3886.0510.2002' }
+        ],
         cs: cs,
         prefsFile: function () { return require('path').join(w.scctlmFotoUpdater.dataDir(), 'ui.json'); },
         openUrl: function (url) {

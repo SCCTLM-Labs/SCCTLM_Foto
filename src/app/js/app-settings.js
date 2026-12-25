@@ -1,4 +1,4 @@
-// Cài đặt (Giao diện, Hệ sinh thái, Video, Thông tin) dùng chung cho SCCTLM Vector và SCCTLM Foto. Giữ hai bản giống nhau;
+// Cài đặt (Giao diện, Hệ sinh thái, Khám phá, Thông tin, Ủng hộ) dùng chung cho SCCTLM Vector và SCCTLM Foto. Giữ hai bản giống nhau;
 // phần riêng của từng plugin nằm ở app-settings-config.js.
 (function (w) {
   'use strict';
@@ -31,15 +31,15 @@
   var UIS = w.UiTheme.SIZES, UIN = ['Nhỏ', 'Vừa', 'Chuẩn', 'Lớn'];
 
   /* ---------- thanh đầu ---------- */
-  var ver = $(C.version), upd = $(C.update), setBtn = $('#settings-btn'), ecoBtn = $('#eco-btn'), giveBtn = $(C.give);
+  var ver = $(C.version), upd = $(C.update), setBtn = $('#settings-btn'), ecoBtn = $('#eco-btn'), giveBtn = $(C.heart);
   function bindHead() {
     setBtn.onclick = function () { open(get('page', 'ui'), setBtn); };
-    giveBtn.onclick = function () { open('info', giveBtn); $('.scs-give', body).scrollIntoView({ block: 'start' }); };
+    giveBtn.onclick = function () { open('give', giveBtn); };
     ecoBtn.onclick = function () { open('eco', ecoBtn); };
   }
 
   /* ---------- Cài đặt ---------- */
-  var box, body, back, PAGES = [['ui', 'Giao diện', 'Giao diện'], ['eco', 'Hệ sinh thái', 'Hệ sinh thái'], ['explore', 'Khám phá', 'Khám phá'], ['info', 'Thông tin', 'Thông tin']];
+  var box, body, back, PAGES = [['ui', 'Giao diện', 'Giao diện'], ['eco', 'Hệ sinh thái', 'Hệ sinh thái'], ['explore', 'Khám phá', 'Khám phá'], ['info', 'Thông tin', 'Thông tin'], ['give', 'Ủng hộ', 'Ủng hộ']];
   function link(ic, t, u) { return '<button type="button" class="scs-lk" data-u="' + u + '">' + svg(I[ic]) + t + '<svg class="ext" viewBox="0 0 24 24" aria-hidden="true">' + I.ext + '</svg></button>'; }
 
   function pageUi() {
@@ -87,27 +87,38 @@
     if (vids || !C.loadVideos) return;
     C.loadVideos(function (rows) { if (rows && rows.length) { vids = rows; paintVideos(); } }); // mất mạng: giữ danh sách có sẵn
   }
+  // Card giống card công cụ của panel: tiêu đề và nội dung, không màu riêng.
+  function card(t, html) { return '<section class="scs-cd">' + (t ? '<h4>' + t + '</h4>' : '') + html + '</section>'; }
   function pageInfo() {
-    return '<h3>Thông tin</h3><div class="scs-row"><div class="scs-id"><img src="' + C.logo + '" alt=""><div><b>SCCTLM <strong>' + C.short + '</strong></b><small data-ver>Phiên bản ' + (ver.textContent || '').replace(/^v/, '') + '</small></div></div>' +
-      '<div class="scs-two"><button type="button" class="scs-pill go" data-do="update"' + (upd.hidden ? ' hidden' : '') + '>Kiểm tra cập nhật</button>' + (C.news ? '<button type="button" class="scs-pill" data-u="' + C.news + '">Có gì mới</button>' : '') + '</div></div>' +
-      '<h4>Về SCCTLM</h4><p class="scs-p">' + D.about + '</p>' +
-      '<h4>Đội ngũ phát triển</h4>' + D.team.map(function (m) {
-        return '<button type="button" class="scs-man" data-u="' + m.u + '" title="Mở ' + m.w + ' của ' + m.n + '"><img src="' + C.apps + m.a + '" alt=""><span><b>' + m.n + '</b><small>' + m.r + '</small></span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true">' + I.ext + '</svg></button>'; }).join('') +
-      '<h4>Liên hệ</h4><div class="scs-lks">' + link('group', 'Group Facebook SCCTLM', D.group) + link('video', 'YouTube @scctlm', D.youtube) + link('bug', C.issues ? 'Báo lỗi trên GitHub' : 'Báo lỗi trong group', C.issues || D.group) + '</div>' +
-      '<h4>Hỗ trợ</h4><small>Gửi kèm khi báo lỗi: bản plugin, bản ' + C.host + ', hệ điều hành.</small><div class="scs-two"><button type="button" class="scs-pill" data-do="copy">Chép thông tin máy</button>' + (C.diag ? '<button type="button" class="scs-pill" data-do="diag">Chẩn đoán</button>' : '') + '</div>' +
-      '<h4 class="scs-give">Ủng hộ SCCTLM</h4><small>Nếu plugin hữu ích, bạn có thể góp sức để nhóm làm tiếp.</small><div class="scs-qrs">' + C.qr.map(function (q) { return '<div class="scs-qr"><img src="' + q[0] + '" alt="Mã QR ' + q[2] + '" loading="lazy"><b>' + q[1] + '</b><small>' + q[2] + '</small></div>'; }).join('') + '</div>' +
-      '<h4>Bản quyền</h4><p class="scs-note">' + C.license + ' Icon Lucide, giấy phép ISC.</p>';
+    return '<h3 class="scs-hide">Thông tin</h3>' +
+      card('', '<div class="scs-id"><img src="' + C.logo + '" alt=""><div><b>SCCTLM <strong>' + C.short + '</strong></b><small data-ver>Phiên bản ' + (ver.textContent || '').replace(/^v/, '') + '</small></div></div>' +
+        '<div class="scs-two"><button type="button" class="scs-pill go" data-do="update"' + (upd.hidden ? ' hidden' : '') + '>Kiểm tra cập nhật</button>' + (C.news ? '<button type="button" class="scs-pill" data-u="' + C.news + '">Có gì mới</button>' : '') + '</div>') +
+      card('Đội ngũ phát triển', D.team.map(function (m) {
+        return '<button type="button" class="scs-man" data-u="' + m.u + '" title="Mở ' + m.w + ' của ' + m.n + '"><img src="' + C.apps + m.a + '" alt=""><span><b>' + m.n + '</b><small>' + m.r + '</small></span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true">' + I.ext + '</svg></button>'; }).join('')) +
+      card('Liên hệ', '<div class="scs-lks">' + link('group', 'Group Facebook SCCTLM', D.group) + link('video', 'YouTube @scctlm', D.youtube) + link('bug', C.issues ? 'Báo lỗi trên GitHub' : 'Báo lỗi trong group', C.issues || D.group) + '</div>' +
+        '<div class="scs-two"><button type="button" class="scs-pill" data-do="copy" title="Bản plugin, bản ' + C.host + ', hệ điều hành">Chép thông tin máy</button>' + (C.diag ? '<button type="button" class="scs-pill" data-do="diag">Chẩn đoán</button>' : '') + '</div><small>Gửi kèm thông tin máy khi báo lỗi.</small>') +
+      card('Ủng hộ', '<small>Nếu plugin hữu ích, bạn có thể góp sức để nhóm làm tiếp.</small><div class="scs-two"><button type="button" class="scs-pill" data-p="give">Xem mã QR</button></div>') +
+      card('Về SCCTLM', '<p class="scs-p">' + D.about + '</p><p class="scs-note">' + C.license + ' Icon Lucide, giấy phép ISC.</p>');
   }
-  var MAKE = { ui: pageUi, eco: pageEco, explore: pageExplore, info: pageInfo };
+  function pageGive() {
+    return '<h3 class="scs-hide">Ủng hộ</h3>' + C.give.map(function (g) {
+        return '<section class="scs-cd scs-gv"><div class="scs-to"><img src="' + C.apps + g.a + '" alt=""><div><h4>Ủng hộ ' + g.n + '</h4><small>' + g.r + '</small></div></div>' +
+          '<img class="scs-code" src="' + g.qr + '" alt="Mã QR ủng hộ ' + g.n + ', ' + g.bank + ' ' + g.no + '">' +
+          '<dl><dt>Chủ tài khoản</dt><dd>' + g.own + '</dd><dt>Ngân hàng</dt><dd>' + g.bank + '</dd><dt>Số tài khoản</dt><dd>' + g.no + '</dd></dl>' +
+          '<div class="scs-two"><button type="button" class="scs-pill go" data-no="' + g.no.replace(/\D/g, '') + '">Chép số tài khoản</button></div></section>';
+      }).join('');
+  }
+  var MAKE = { ui: pageUi, eco: pageEco, explore: pageExplore, info: pageInfo, give: pageGive };
   function show(p) {
     if (!MAKE[p]) p = 'ui';
-    set('page', p); body.innerHTML = MAKE[p](); body.scrollTop = 0; query = '';
+    if (p !== 'give') set('page', p); // bánh răng mở lại trang gần nhất, không mở lại trang QR
+    body.classList.toggle('flat', p === 'info' || p === 'give'); body.innerHTML = MAKE[p](); body.scrollTop = 0; query = '';
     all('.scs-nav button', box).forEach(function (b) { var on = b.getAttribute('data-p') === p; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
-    setBtn.setAttribute('aria-expanded', p !== 'eco'); ecoBtn.setAttribute('aria-expanded', p === 'eco');
+    setBtn.setAttribute('aria-expanded', p !== 'eco' && p !== 'give'); giveBtn.setAttribute('aria-expanded', p === 'give'); ecoBtn.setAttribute('aria-expanded', p === 'eco');
     if (p === 'explore') { paintVideos(); loadVideos(); }
   }
   function open(p, from) { back = from; box.hidden = false; root.classList.add('scb-open'); show(p); measure(); $('.scs-nav [aria-selected=true]', box).focus({ preventScroll: true }); }
-  function close() { box.hidden = true; root.classList.remove('scb-open'); setBtn.setAttribute('aria-expanded', 'false'); ecoBtn.setAttribute('aria-expanded', 'false'); if (back) back.focus({ preventScroll: true }); }
+  function close() { box.hidden = true; root.classList.remove('scb-open'); setBtn.setAttribute('aria-expanded', 'false'); ecoBtn.setAttribute('aria-expanded', 'false'); giveBtn.setAttribute('aria-expanded', 'false'); if (back) back.focus({ preventScroll: true }); }
   // Chép qua textarea: navigator.clipboard không chạy trong iframe file:// của CEP.
   function copy(t) {
     var a = doc.createElement('textarea'), ok = false, was = doc.activeElement;
@@ -135,17 +146,18 @@
     box = doc.createElement('div'); box.className = 'scs'; box.hidden = true;
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Cài đặt');
     box.innerHTML = '<div class="scs-top"><h2>Cài đặt</h2><button type="button" class="scs-x" aria-label="Đóng cài đặt" title="Đóng (Esc)"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div><div class="scs-nav" role="tablist" aria-label="Mục cài đặt">' +
-      PAGES.map(function (p) { return '<button type="button" role="tab" data-p="' + p[0] + '">' + svg(I[p[0]]) + '<span class="short">' + p[1] + '</span><span class="long">' + p[2] + '</span></button>'; }).join('') + '</div><div class="scs-body" role="tabpanel"></div>';
+      PAGES.map(function (p) { return '<button type="button" role="tab" data-p="' + p[0] + '" title="' + p[2] + '" aria-label="' + p[2] + '">' + svg(I[p[0] === 'give' ? 'heart' : p[0]]) + '<span class="short">' + p[1] + '</span><span class="long">' + p[2] + '</span></button>'; }).join('') + '</div><div class="scs-body" role="tabpanel"></div>';
     toastEl = doc.createElement('div'); toastEl.className = 'scs-toast'; toastEl.hidden = true; toastEl.setAttribute('role', 'status');
     doc.body.appendChild(box); doc.body.appendChild(toastEl); body = $('.scs-body', box);
     $('.scs-x', box).onclick = close;
     box.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      var u = b.getAttribute('data-u'), p = b.getAttribute('data-p'), th = b.getAttribute('data-theme-v'), tp = b.getAttribute('data-topic'), d = b.getAttribute('data-do');
+      var u = b.getAttribute('data-u'), p = b.getAttribute('data-p'), th = b.getAttribute('data-theme-v'), tp = b.getAttribute('data-topic'), d = b.getAttribute('data-do'), no = b.getAttribute('data-no');
       if (u) openUrl(u);
-      else if (p) show(p);
+      else if (p) { show(p); if (!body.contains(b) && doc.activeElement !== b) $('.scs-nav [aria-selected=true]', box).focus({ preventScroll: true }); }
       else if (th) { w.UiTheme.set({ theme: th }); all('[data-theme-v]', body).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }
       else if (tp) { topic = tp; all('[data-topic]', body).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); paintVideos(); }
+      else if (no) toast(copy(no) ? 'Đã chép số tài khoản ' + no : 'Không chép được, hãy thử lại');
       else if (d === 'update') $(C.update).click();
       else if (d === 'diag') { close(); C.diag(); }
       else if (d === 'copy') {
