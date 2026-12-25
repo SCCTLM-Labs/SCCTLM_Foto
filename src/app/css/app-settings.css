@@ -152,5 +152,4 @@
 .scs.wide .scs-thms { max-width: 360px; gap: 10px; }
 .scs.wide .scs-size { max-width: 360px; }
 .scs.wide .scs-pv { max-width: 360px; }
-@media (prefers-reduced-motion: reduce) { .scs, .scb.scb button[hidden], .scs button[hidden] { display: none !important; }
-.scb.scb button.is-busy svg, .scb.scb button.working svg, .scb-spin svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .scs, .scb.scb button.is-busy svg, .scb.scb button.working svg, .scb-spin svg { animation: none; } }
